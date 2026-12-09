@@ -1,0 +1,4451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Detective: Who Is the Hidden Role?</title>
+  <meta name="description" content="Educational detective game for Grade XI PPLG students to explore written, spoken, and visual texts about software engineering professions." />
+  <meta property="og:title" content="Job Detective: Who Is the Hidden Role?" />
+  <meta property="og:description" content="Investigate clues, crack the code, and uncover the hidden tech role at CodeHunt Agency." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts dengan fallback font sistem jika offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Nunito:wght@400;600;700;800&family=Special+Elite&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       VARIABEL WARNA WAJIB & SISTEM DESAIN (Kontras >= 4.5:1)
+       ===================================================================== */
+    :root {
+      --bg-navy: #1B2A41;
+      --paper-cream: #F3E9D2;
+      --accent-gold: #F2B705;
+      --signal-cyan: #2EC4B6;
+      --signal-red: #D1495B;
+      --text-dark: #1B2A41;
+      --text-cream: #F3E9D2;
+
+      /* Warna turunan untuk keterbacaan teks & permukaan struktural */
+      --navy-surface: #243754;
+      --navy-deep: #131E30;
+      --paper-aged: #E6D8B8;
+      --paper-border: #CBB994;
+      --cyan-text-on-cream: #0B6B62;
+      --red-text-on-cream: #9D1E30;
+      --cyan-text-on-navy: #5CE1D4;
+      --red-text-on-navy: #FF8FA0;
+      --gold-hover: #FFCA28;
+
+      --font-display: 'Special Elite', 'Courier New', Courier, monospace;
+      --font-body: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-paper: 0 10px 28px rgba(10, 18, 30, 0.35);
+      --shadow-card: 0 6px 16px rgba(10, 18, 30, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 18px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-navy);
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(46, 196, 182, 0.08), transparent 40%),
+        radial-gradient(circle at 82% 85%, rgba(242, 183, 5, 0.07), transparent 42%),
+        linear-gradient(rgba(243, 233, 210, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(243, 233, 210, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-cream);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fokus keyboard selalu terlihat jelas */
+    :focus-visible {
+      outline: 3px solid var(--accent-gold);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem); /* >= 31.5px */
+      letter-spacing: 0.02em;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.56rem, 2.5vw, 2rem); /* >= 28px */
+      letter-spacing: 0.015em;
+    }
+
+    h3 {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin: 0 0 0.85rem;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* =====================================================================
+       TOP BAR PERSISTEN
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--navy-deep);
+      border-bottom: 2px solid rgba(243, 233, 210, 0.16);
+      padding: 0.5rem 1rem;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      background: transparent;
+      border: 2px solid transparent;
+      color: var(--accent-gold);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      padding: 0.35rem 0.6rem;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      white-space: nowrap;
+    }
+
+    .brand-btn:hover {
+      border-color: rgba(242, 183, 5, 0.45);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-status {
+      font-size: 0.9rem;
+      color: var(--text-cream);
+      opacity: 0.92;
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+
+    /* =====================================================================
+       KONTAINER UTAMA & LAYOUT RESPONSIF
+       ===================================================================== */
+    .app-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+      .grid-2-equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* =====================================================================
+       PERMUKAAN KERTAS & PANEL DETEKTIF
+       ===================================================================== */
+    .paper-sheet {
+      background-color: var(--paper-cream);
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--paper-border);
+      box-shadow: var(--shadow-paper);
+      padding: 1.4rem;
+      position: relative;
+    }
+
+    .navy-panel {
+      background-color: var(--navy-surface);
+      color: var(--text-cream);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(243, 233, 210, 0.18);
+      box-shadow: var(--shadow-card);
+      padding: 1.35rem;
+    }
+
+    .meta-line {
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0.88;
+      margin-bottom: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: rgba(27, 42, 65, 0.18);
+      margin: 1rem 0;
+      border: 0;
+    }
+
+    .divider-light {
+      height: 1px;
+      background-color: rgba(243, 233, 210, 0.16);
+      margin: 1rem 0;
+      border: 0;
+    }
+
+    /* =====================================================================
+       TOMBOL & INPUT (Minimal tinggi 48px)
+       ===================================================================== */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 1rem;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0.65rem 1.2rem;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      line-height: 1.2;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-gold);
+      color: var(--text-dark);
+      border-color: #D49D00;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--gold-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--navy-deep);
+      color: var(--text-cream);
+      border-color: rgba(243, 233, 210, 0.35);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .btn-paper {
+      background-color: var(--paper-aged);
+      color: var(--text-dark);
+      border-color: var(--paper-border);
+    }
+
+    .btn-paper:hover:not(:disabled) {
+      background-color: #DECBA2;
+      border-color: var(--text-dark);
+    }
+
+    .btn-cyan {
+      background-color: var(--signal-cyan);
+      color: var(--text-dark);
+      border-color: #1D9B8F;
+    }
+
+    .btn-cyan:hover:not(:disabled) {
+      background-color: #42D3C5;
+    }
+
+    .btn-danger {
+      background-color: var(--signal-red);
+      color: #FFFFFF;
+      border-color: #A82E40;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #B83547;
+    }
+
+    .btn-sm {
+      min-height: 48px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.92rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"].text-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 0.65rem 0.9rem;
+      font-size: 1.05rem;
+      font-family: var(--font-body);
+      font-weight: 700;
+      color: var(--text-dark);
+      background-color: #FFFFFF;
+      border: 2px solid var(--text-dark);
+      border-radius: var(--radius-md);
+    }
+
+    /* =====================================================================
+       MODE CARDS & CASE FOLDERS
+       ===================================================================== */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 560px) {
+      .mode-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mode-option {
+      text-align: left;
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--paper-border);
+      background-color: #FAF4E6;
+      color: var(--text-dark);
+      cursor: pointer;
+      min-height: 48px;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .mode-option[aria-pressed="true"] {
+      border-color: var(--text-dark);
+      background-color: #FFF6D6;
+      box-shadow: inset 0 0 0 2px var(--accent-gold);
+    }
+
+    .mode-option strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .mode-option span {
+      display: block;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    /* Papan Kasus (Case Map) */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 640px) {
+      .folder-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .folder-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .case-folder {
+      background-color: var(--paper-cream);
+      color: var(--text-dark);
+      border: 2px solid var(--paper-border);
+      border-radius: 6px 12px 12px 12px;
+      padding: 1.15rem 1rem 1rem;
+      margin-top: 0.75rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms ease;
+    }
+
+    .case-folder::before {
+      content: attr(data-tab);
+      position: absolute;
+      top: -1.35rem;
+      left: -2px;
+      background-color: var(--paper-aged);
+      border: 2px solid var(--paper-border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 0.15rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .case-folder.locked {
+      background-color: #2B3E5A;
+      color: var(--text-cream);
+      border-color: rgba(243, 233, 210, 0.22);
+      opacity: 0.85;
+    }
+
+    .case-folder.locked::before {
+      background-color: #203048;
+      color: var(--text-cream);
+      border-color: rgba(243, 233, 210, 0.22);
+    }
+
+    .case-folder:not(.locked):hover {
+      transform: translateY(-2px);
+    }
+
+    .stamp-solved {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--red-text-on-cream);
+      border: 3px solid var(--signal-red);
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      transform: rotate(-6deg);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      align-self: flex-start;
+    }
+
+    .stamp-big {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      color: var(--red-text-on-cream);
+      border: 4px solid var(--signal-red);
+      padding: 0.3rem 0.95rem;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+      transform: rotate(-5deg);
+      animation: stampSlam 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* =====================================================================
+       RUANG INVESTIGASI (DOCK BUKTI, HIGHLIGHTER, AUDIO, VISUAL)
+       ===================================================================== */
+    .timer-track {
+      width: 100%;
+      height: 12px;
+      background-color: var(--navy-deep);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(243, 233, 210, 0.25);
+    }
+
+    .timer-fill {
+      height: 100%;
+      background-color: var(--signal-cyan);
+      transition: width 350ms linear, background-color 250ms ease;
+    }
+
+    .timer-fill.warning {
+      background-color: var(--accent-gold);
+    }
+
+    .timer-fill.expired {
+      background-color: var(--signal-red);
+    }
+
+    .clue-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .clue-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .clue-tab {
+      background-color: var(--navy-surface);
+      color: var(--text-cream);
+      border: 2px solid rgba(243, 233, 210, 0.24);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.85rem;
+      min-height: 54px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .clue-tab[aria-selected="true"] {
+      background-color: var(--paper-cream);
+      color: var(--text-dark);
+      border-color: var(--accent-gold);
+    }
+
+    .doc-box {
+      background-color: #FFFDF7;
+      border: 2px solid var(--paper-border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .doc-box.is-code {
+      background-color: #162235;
+      color: var(--text-cream);
+      border-color: #324A6D;
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+    }
+
+    /* Kata interaktif untuk fitur Highlighter Kaca Pembesar */
+    .hl-word {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 2px;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .hl-word:hover {
+      background-color: rgba(242, 183, 5, 0.28);
+    }
+
+    .hl-word.highlighted {
+      background-color: var(--accent-gold);
+      color: var(--text-dark);
+      font-weight: 800;
+      box-shadow: 0 1px 0 rgba(27, 42, 65, 0.35);
+      animation: highlightPop 220ms ease;
+    }
+
+    /* Foto Bukti Visual */
+    .evidence-photo-frame {
+      background-color: #FFFFFF;
+      color: var(--text-dark);
+      border: 2px solid var(--paper-border);
+      padding: 1rem 1rem 1.25rem;
+      border-radius: 6px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      text-align: center;
+    }
+
+    .evidence-tape {
+      width: 90px;
+      height: 20px;
+      background-color: rgba(242, 183, 5, 0.55);
+      margin: -1.55rem auto 0.75rem;
+      border: 1px solid rgba(27, 42, 65, 0.2);
+      transform: rotate(-2deg);
+    }
+
+    .evidence-visual-canvas {
+      background-color: var(--bg-navy);
+      color: var(--text-cream);
+      border-radius: 6px;
+      padding: 1.4rem 1rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 170px;
+    }
+
+    .evidence-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 6px;
+      background-color: var(--bg-navy);
+    }
+
+    /* Audio Transcript Lines */
+    .transcript-box {
+      background-color: #FAF4E6;
+      border: 2px solid var(--paper-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+    }
+
+    .transcript-line {
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.35rem;
+      transition: background-color 180ms ease;
+    }
+
+    .transcript-line.speaking {
+      background-color: rgba(242, 183, 5, 0.32);
+      outline: 2px solid var(--accent-gold);
+    }
+
+    /* Pilihan Pertanyaan */
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 50px;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--paper-border);
+      background-color: #FFFFFF;
+      color: var(--text-dark);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--text-dark);
+      background-color: #FFF8E3;
+    }
+
+    .option-btn.selected {
+      border-color: var(--text-dark);
+      background-color: #FFF3C4;
+      box-shadow: inset 0 0 0 2px var(--accent-gold);
+    }
+
+    .option-btn.is-correct {
+      background-color: #D6F5F1;
+      border-color: var(--cyan-text-on-cream);
+      color: var(--text-dark);
+    }
+
+    .option-btn.is-wrong {
+      background-color: #FDE3E7;
+      border-color: var(--red-text-on-cream);
+      color: var(--text-dark);
+    }
+
+    /* Kotak Umpan Balik (selalu disertai ikon ✓ atau ✕) */
+    .feedback-box {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid;
+      margin-top: 0.85rem;
+      font-weight: 700;
+    }
+
+    .feedback-ok {
+      background-color: #D6F5F1;
+      border-color: var(--cyan-text-on-cream);
+      color: var(--text-dark);
+    }
+
+    .feedback-err {
+      background-color: #FDE3E7;
+      border-color: var(--red-text-on-cream);
+      color: var(--text-dark);
+    }
+
+    .feedback-info {
+      background-color: #FFF4CC;
+      border-color: #B68400;
+      color: var(--text-dark);
+    }
+
+    /* Kartu Clue Terkumpul */
+    .clue-cards-rack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .clue-card {
+      background-color: var(--paper-cream);
+      color: var(--text-dark);
+      border: 2px solid var(--paper-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-card);
+      animation: cardFlyIn 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* =====================================================================
+       PAPAN TUDUHAN (BENANG MERAH SVG & STEP 1-3)
+       ===================================================================== */
+    .corkboard {
+      background-color: var(--navy-deep);
+      border: 2px solid rgba(243, 233, 210, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .yarn-board-layout {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 760px) {
+      .yarn-board-layout {
+        grid-template-columns: 1fr 0.95fr;
+        align-items: center;
+      }
+    }
+
+    .yarn-svg {
+      display: none;
+    }
+
+    @media (min-width: 760px) {
+      .yarn-svg {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+    }
+
+    .yarn-line {
+      stroke: var(--signal-red);
+      stroke-width: 3;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 0;
+      animation: yarnDraw 750ms ease-out both;
+    }
+
+    .suspect-card {
+      position: relative;
+      z-index: 2;
+      background-color: var(--paper-cream);
+      color: var(--text-dark);
+      border: 3px solid var(--accent-gold);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: var(--shadow-paper);
+    }
+
+    .profession-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .profession-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .prof-card {
+      text-align: left;
+      background-color: #FFFFFF;
+      color: var(--text-dark);
+      border: 2px solid var(--paper-border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      min-height: 48px;
+      cursor: pointer;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+
+    .prof-card:hover:not(:disabled) {
+      border-color: var(--text-dark);
+      transform: translateY(-1px);
+    }
+
+    .prof-card.selected {
+      background-color: #FFF4CC;
+      border-color: var(--text-dark);
+      box-shadow: inset 0 0 0 2px var(--accent-gold);
+    }
+
+    /* Who Does What (Kasus 8) */
+    .wdw-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 760px) {
+      .wdw-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .wdw-member {
+      background-color: #FFFFFF;
+      border: 2px solid var(--paper-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+    }
+
+    .wdw-member.active-pick {
+      border-color: var(--text-dark);
+      box-shadow: inset 0 0 0 2px var(--accent-gold);
+      background-color: #FFF8E3;
+    }
+
+    .wdw-dropzone {
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.7rem;
+      border: 2px dashed var(--text-dark);
+      border-radius: 6px;
+      background-color: #FAF4E6;
+      font-weight: 700;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .wdw-role-chip {
+      width: 100%;
+      text-align: left;
+      background-color: var(--paper-aged);
+      color: var(--text-dark);
+      border: 2px solid var(--text-dark);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.9rem;
+      min-height: 48px;
+      font-weight: 800;
+      cursor: grab;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* =====================================================================
+       MODAL OVERLAY (NOTEBOOK, INSTRUCTIONS, ZOOM, RESET CONFIRM)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: rgba(12, 20, 34, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-dialog {
+      background-color: var(--paper-cream);
+      color: var(--text-dark);
+      border: 3px solid var(--accent-gold);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 2px solid var(--paper-border);
+      padding-bottom: 0.65rem;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    /* Bar statistik & tabel laporan akhir */
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      background-color: rgba(27, 42, 65, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background-color: var(--signal-cyan);
+      border-radius: 99px;
+    }
+
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    table.report-table th,
+    table.report-table td {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--paper-border);
+      text-align: left;
+    }
+
+    .result-code-box {
+      background-color: var(--bg-navy);
+      color: var(--accent-gold);
+      border: 2px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    /* =====================================================================
+       ANIMASI RINGAN & HORMATI PREFERS-REDUCED-MOTION
+       ===================================================================== */
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(1.9) rotate(-14deg); }
+      75% { opacity: 1; transform: scale(0.95) rotate(-5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-5deg); }
+    }
+
+    @keyframes cardFlyIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes yarnDraw {
+      from { stroke-dashoffset: 420; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes highlightPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Bilah Atas Persisten -->
+  <header class="topbar" id="topbar"></header>
+
+  <!-- Kontainer Utama Aplikasi -->
+  <main class="app-container" id="app" tabindex="-1"></main>
+
+  <!-- Wadah Modal Overlay (Notebook, Instructions, Zoom, Reset Confirm) -->
+  <div id="modal-root"></div>
+
+  <script>
+    "use strict";
+
+    /* =====================================================================
+       1. GAME_DATA — GURU DAPAT MENGEDIT KONTEN & PARAMETER DI SINI
+       ===================================================================== */
+    const GAME_DATA = {
+      meta: {
+        title: "Job Detective: Who Is the Hidden Role?",
+        tagline: "Collect written, spoken, and visual clues to uncover the hidden tech role!",
+        subject: "Bahasa Inggris",
+        grade: "XI PPLG",
+        level: "A2-B1",
+        resultCodePrefix: "JD-PPLG-2026",
+        googleFormUrl: "https://docs.google.com/forms/d/e/REPLACE_WITH_TEACHER_FORM_ID/viewform"
+      },
+      modes: {
+        rookie: {
+          label: "Rookie Mode",
+          timer: false,
+          timerSecondsPerCase: 0,
+          hintLimitPerCase: 99,
+          hintPenalty: 0,
+          maxAccusationAttempts: 2
+        },
+        pro: {
+          label: "Pro Mode",
+          timer: true,
+          timerSecondsPerCase: 180,
+          hintLimitPerCase: 2,
+          hintPenalty: 5,
+          maxAccusationAttempts: 1
+        }
+      },
+      scoring: {
+        standardCase: {
+          clueCorrect: 10,
+          clueSecondTry: 5,
+          professionFirstTry: 40,
+          professionSecondTry: 20,
+          reasonsBoth: 20,
+          noHintBonus: 10
+        },
+        finalCase: {
+          clueCorrect: 10,
+          clueSecondTry: 5,
+          professionFirstTry: 30,
+          professionSecondTry: 15,
+          reasonsBoth: 10,
+          whoDoesWhat: 20,
+          noHintBonus: 10
+        },
+        ranks: [
+          { min: 0, max: 59, title: "Junior Detective" },
+          { min: 60, max: 84, title: "Senior Detective" },
+          { min: 85, max: 100, title: "Chief Detective" }
+        ]
+      },
+      professions: [
+        {
+          id: "ui_ux_designer",
+          name: "UI/UX Designer",
+          icon: "🎨",
+          shortDesc: "Designs user-friendly screens, wireframes, and smooth app flows."
+        },
+        {
+          id: "frontend_dev",
+          name: "Frontend Developer",
+          icon: "💻",
+          shortDesc: "Builds interactive pages with HTML, CSS, and JavaScript for browsers."
+        },
+        {
+          id: "backend_dev",
+          name: "Backend Developer",
+          icon: "⚙️",
+          shortDesc: "Builds server logic, APIs, and database queries behind the scenes."
+        },
+        {
+          id: "qa_engineer",
+          name: "QA Engineer",
+          icon: "🔍",
+          shortDesc: "Tests applications carefully, finds bugs, and writes test reports."
+        },
+        {
+          id: "game_dev",
+          name: "Game Developer",
+          icon: "🎮",
+          shortDesc: "Programs player movement, game physics, scores, and interactive worlds."
+        },
+        {
+          id: "devops_engineer",
+          name: "DevOps Engineer",
+          icon: "🚀",
+          shortDesc: "Automates deployment pipelines, monitors servers, and keeps apps online."
+        },
+        {
+          id: "data_analyst",
+          name: "Data Analyst",
+          icon: "📊",
+          shortDesc: "Collects, cleans, and visualizes user metrics to guide smart decisions."
+        },
+        {
+          id: "cyber_analyst",
+          name: "Cybersecurity Analyst",
+          icon: "🛡️",
+          shortDesc: "Protects systems from attacks, checks vulnerabilities, and secures data."
+        }
+      ],
+      cases: [
+        {
+          id: 1,
+          title: "Case 01: The Confusing Checkout Flow",
+          correctProfession: "ui_ux_designer",
+          difficulty: "Easy",
+          hint: "This person focuses on wireframes, user comfort, and clickable prototypes before coding starts.",
+          clues: {
+            written: {
+              format: "Job Ad",
+              title: "Urgent Opening — Digital Product Studio",
+              summary: "Written clue: a job ad looking for someone to create wireframes and usability tests.",
+              text: "We are hiring! Our shopping app has a problem: customers feel lost on the payment page. We need someone who can interview users, sketch clean wireframes, build an interactive prototype in Figma, and make every button easy to understand. No database coding needed!",
+              question: {
+                question: "What main task is mentioned in the job advertisement?",
+                options: [
+                  "Sketching wireframes and building a prototype",
+                  "Configuring Linux servers and firewall ports",
+                  "Writing SQL queries for warehouse tables",
+                  "Setting up 3D lighting for a boss battle"
+                ],
+                correctIndex: 0,
+                explanation: "The ad asks for user interviews, wireframes, and a prototype in Figma—core design tasks."
+              }
+            },
+            spoken: {
+              format: "Voice Memo",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Maya explains that users struggle with tiny buttons and confusing colors.",
+              transcript: [
+                { speaker: "Chef Leo", voice: "male", text: "Maya, why did half of our users cancel their orders today?" },
+                { speaker: "Maya", voice: "female", text: "I watched five students test the app. The Pay Now button looks gray, so they thought it was disabled." },
+                { speaker: "Chef Leo", voice: "male", text: "Can you fix the user flow and contrast before Friday?" },
+                { speaker: "Maya", voice: "female", text: "Sure! I will update the prototype spacing and run a quick usability check tomorrow." }
+              ],
+              question: {
+                question: "Why did users cancel their orders according to Maya?",
+                options: [
+                  "The Pay Now button looked gray and inactive",
+                  "The backend server crashed at midnight",
+                  "The Wi-Fi router had a broken cable",
+                  "The game controller battery was empty"
+                ],
+                correctIndex: 0,
+                explanation: "Maya observed in usability testing that the gray button confused users."
+              }
+            },
+            visual: {
+              format: "Desk Snapshot",
+              assetKey: "visual_case1",
+              summary: "Visual clue: sticky-note user journey map next to mobile screen wireframes.",
+              description: "A tablet screen shows three connected mobile screen wireframes with arrows: 'Cart -> Address -> Payment'. Beside it are yellow sticky notes labeled 'Larger CTA button' and 'Color Palette Test'.",
+              question: {
+                question: "What does the desk evidence clearly show?",
+                options: [
+                  "Screen wireframes and user journey planning",
+                  "A network packet capture terminal",
+                  "A sprite sheet for a pixel-art character",
+                  "A hardware soldering station"
+                ],
+                correctIndex: 0,
+                explanation: "The tablet displays mobile wireframes and arrows mapping the user journey."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["ui_ux_designer", "backend_dev", "devops_engineer", "cyber_analyst"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Creates wireframes, prototypes, and tests how real users navigate screens.",
+                correct: true,
+                explanation: "Both the job ad and desk photo show wireframes, prototypes, and usability testing."
+              },
+              {
+                text: "Improves button clarity and visual flow so customers do not get confused.",
+                correct: true,
+                explanation: "Maya redesigned the Pay Now button contrast and checkout flow."
+              },
+              {
+                text: "Writes automated cloud server scripts for load balancing.",
+                correct: false,
+                explanation: "Server automation belongs to DevOps, not design."
+              },
+              {
+                text: "Monitors firewall logs to block suspicious IP addresses.",
+                correct: false,
+                explanation: "Firewall monitoring is a Cybersecurity task."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Case solved! Maya is a UI/UX Designer who turns confusing screens into clear, friendly user journeys.",
+            vocabulary: ["wireframe", "prototype", "usability", "user flow"]
+          }
+        },
+        {
+          id: 2,
+          title: "Case 02: The Broken Mobile Navbar",
+          correctProfession: "frontend_dev",
+          difficulty: "Easy",
+          hint: "This role turns design mockups into real browser pages using HTML, CSS, and JavaScript.",
+          clues: {
+            written: {
+              format: "Bug Report",
+              title: "Issue #204 — Menu Overlaps Hero Text on Phone",
+              summary: "Written clue: a bug report about CSS flexbox wrapping and DOM click events.",
+              text: "Steps to reproduce: Open the school library website on a 360px phone screen. Expected: The navigation menu folds into a clean hamburger toggle. Actual: The CSS flexbox overflows horizontally and the dropdown button has no JavaScript click listener attached.",
+              question: {
+                question: "Which part of the website failed on the 360px phone screen?",
+                options: [
+                  "CSS responsive layout and JavaScript button click listener",
+                  "PostgreSQL password encryption on the server",
+                  "Monthly sales spreadsheet pivot chart",
+                  "Unity 3D collision mesh on the enemy boss"
+                ],
+                correctIndex: 0,
+                explanation: "The report describes CSS flexbox overflow and a missing JavaScript click listener."
+              }
+            },
+            spoken: {
+              format: "Standup Call",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Raka mentions fixing media queries and semantic HTML buttons.",
+              transcript: [
+                { speaker: "Raka", voice: "male2", text: "Good morning team! Yesterday I converted the Figma header into semantic HTML." },
+                { speaker: "Sinta", voice: "female", text: "Nice! Did you check the layout on portrait mobile screens?" },
+                { speaker: "Raka", voice: "male2", text: "I just spotted the overflow bug. Today I will add CSS media queries and hook up the menu toggle in JavaScript." }
+              ],
+              question: {
+                question: "What will Raka use today to solve the mobile layout bug?",
+                options: [
+                  "CSS media queries and JavaScript",
+                  "Docker containers and Kubernetes",
+                  "Python pandas data frames",
+                  "Penetration testing scanners"
+                ],
+                correctIndex: 0,
+                explanation: "Raka explicitly says he will add CSS media queries and wire up the toggle in JavaScript."
+              }
+            },
+            visual: {
+              format: "Browser DevTools Screenshot",
+              assetKey: "visual_case2",
+              summary: "Visual clue: browser inspector showing HTML tags and responsive CSS grid rules.",
+              description: "A laptop screen displays Chrome DevTools side-by-side with a webpage. The Elements panel highlights <nav class='navbar'> while the Styles pane edits 'display: grid; grid-template-columns: 1fr;'.",
+              question: {
+                question: "What tool is shown on the laptop screen?",
+                options: [
+                  "Browser DevTools inspecting HTML and CSS styles",
+                  "A database table backup console",
+                  "A 3D game level terrain editor",
+                  "An antivirus quarantine report"
+                ],
+                correctIndex: 0,
+                explanation: "Elements and Styles panes inspecting <nav> and CSS grid belong to Browser DevTools."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["frontend_dev", "ui_ux_designer", "data_analyst", "qa_engineer"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Codes semantic HTML, responsive CSS layouts, and browser JavaScript interactions.",
+                correct: true,
+                explanation: "Raka writes HTML, CSS media queries, and JavaScript event listeners."
+              },
+              {
+                text: "Uses Browser DevTools to inspect and fix visual layout bugs on different screen sizes.",
+                correct: true,
+                explanation: "The visual clue shows DevTools checking mobile responsive styles."
+              },
+              {
+                text: "Interviews customers with paper sketches before any code exists.",
+                correct: false,
+                explanation: "Paper sketches and interviews are primarily UI/UX Designer work."
+              },
+              {
+                text: "Analyzes yearly sales spreadsheets to forecast company revenue.",
+                correct: false,
+                explanation: "Forecasting revenue from spreadsheets is a Data Analyst task."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Great work! Raka is a Frontend Developer who brings designs to life inside the web browser.",
+            vocabulary: ["responsive", "media query", "DOM", "DevTools"]
+          }
+        },
+        {
+          id: 3,
+          title: "Case 03: The Silent Login Timeout",
+          correctProfession: "backend_dev",
+          difficulty: "Medium",
+          hint: "This person works behind the scenes with API endpoints, server routes, and databases.",
+          clues: {
+            written: {
+              format: "README",
+              title: "auth-service / README.md",
+              summary: "Written clue: API README detailing POST /api/login and database connection pooling.",
+              text: "## Auth API Service\nPOST /api/login -> Validates email & hashed password against PostgreSQL.\nReturns HTTP 200 + JSON token.\nKnown Issue: Slow SQL JOIN on users_roles table causes 504 timeout under heavy traffic.",
+              question: {
+                question: "What causes the 504 timeout according to the README?",
+                options: [
+                  "A slow SQL JOIN query on the users_roles database table",
+                  "A missing CSS font family on the login button",
+                  "A blurry PNG logo in the header",
+                  "Low frame rate during a character jump"
+                ],
+                correctIndex: 0,
+                explanation: "The README states that a slow SQL JOIN causes the 504 timeout."
+              }
+            },
+            spoken: {
+              format: "Slack Huddle",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Dito discusses fixing an API endpoint and indexing a database table.",
+              transcript: [
+                { speaker: "Nadia", voice: "female2", text: "Dito, the login form keeps spinning for ten seconds!" },
+                { speaker: "Dito", voice: "male", text: "I checked the server logs. The POST endpoint is waiting too long for the database response." },
+                { speaker: "Nadia", voice: "female2", text: "How fast can we fix it?" },
+                { speaker: "Dito", voice: "male", text: "I am adding an index to the email column and optimizing the API controller right now." }
+              ],
+              question: {
+                question: "How is Dito fixing the slow login response?",
+                options: [
+                  "Adding a database index and optimizing the API controller",
+                  "Changing the font size of the navigation bar",
+                  "Recording new background music for the app",
+                  "Drawing a new mascot icon in Illustrator"
+                ],
+                correctIndex: 0,
+                explanation: "Dito indexes the email column in the database and optimizes the API controller."
+              }
+            },
+            visual: {
+              format: "System Diagram",
+              assetKey: "visual_case3",
+              summary: "Visual clue: API request-response diagram linking Client -> Express Route -> SQL Database.",
+              description: "A whiteboard diagram shows arrows: 'Mobile App --(JSON Request)--> REST API Server --(SQL Query)--> PostgreSQL DB'. Next to the server box is a sticky note: 'Check HTTP 500 & 200 codes'.",
+              question: {
+                question: "What system layer does the whiteboard diagram focus on?",
+                options: [
+                  "Server-side REST API communication and database queries",
+                  "Game physics gravity calculations",
+                  "Color contrast ratios on a landing page",
+                  "Social media marketing ads"
+                ],
+                correctIndex: 0,
+                explanation: "The diagram maps JSON requests from the REST API Server to the PostgreSQL database."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["backend_dev", "frontend_dev", "game_dev", "ui_ux_designer"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Builds server API endpoints and handles JSON requests and HTTP status codes.",
+                correct: true,
+                explanation: "Both the README and whiteboard diagram focus on REST API endpoints and HTTP codes."
+              },
+              {
+                text: "Optimizes SQL queries and database indexes so login stays fast.",
+                correct: true,
+                explanation: "Dito resolved the slow SQL JOIN by adding a database index."
+              },
+              {
+                text: "Adjusts CSS padding and button colors inside the user's browser.",
+                correct: false,
+                explanation: "Browser CSS styling is Frontend work, not Backend."
+              },
+              {
+                text: "Designs 2D character animations and level jump physics.",
+                correct: false,
+                explanation: "Character animations and jump physics belong to Game Development."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Case closed! Dito is a Backend Developer who powers APIs, security checks, and databases behind the scenes.",
+            vocabulary: ["endpoint", "database", "query", "status code"]
+          }
+        },
+        {
+          id: 4,
+          title: "Case 04: The Hidden Regression Bug",
+          correctProfession: "qa_engineer",
+          difficulty: "Medium",
+          hint: "Before any release goes live, this specialist tries to break the app with test cases.",
+          clues: {
+            written: {
+              format: "Test Checklist",
+              title: "Release v2.4 — Verification Sheet",
+              summary: "Written clue: a test plan checking edge cases and filing a failed test case.",
+              text: "TC-01: Valid checkout with 1 item -> PASS.\nTC-02: Enter quantity '-5' in cart -> FAIL! App subtracted money from total!\nTC-03: Click Submit twice rapidly -> FAIL! Duplicate order created.\nAction: Block release until developers patch both edge cases.",
+              question: {
+                question: "Why did the specialist block Release v2.4?",
+                options: [
+                  "Negative quantity and double-click edge cases failed testing",
+                  "The team wanted to change the company logo color",
+                  "The database server needed more electricity",
+                  "The office printer ran out of ink"
+                ],
+                correctIndex: 0,
+                explanation: "Test cases TC-02 and TC-03 failed on negative quantities and double-clicks."
+              }
+            },
+            spoken: {
+              format: "Release Meeting",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Tari explains running regression tests before approving deployment.",
+              transcript: [
+                { speaker: "Bima", voice: "male", text: "Tari, can we push the shopping cart update tonight?" },
+                { speaker: "Tari", voice: "female", text: "Not yet, Bima. My automated regression suite caught two critical bugs." },
+                { speaker: "Bima", voice: "male", text: "Oh no, how did you find them?" },
+                { speaker: "Tari", voice: "female", text: "I tested weird inputs like negative numbers and rapid double-clicks. I wrote clear reproduction steps in the ticket." }
+              ],
+              question: {
+                question: "How did Tari discover the two critical bugs?",
+                options: [
+                  "By running automated regression tests and weird input cases",
+                  "By guessing randomly without opening the app",
+                  "By designing new icons in Figma",
+                  "By upgrading the Wi-Fi router firmware"
+                ],
+                correctIndex: 0,
+                explanation: "Tari ran an automated regression suite and tested edge-case inputs."
+              }
+            },
+            visual: {
+              format: "Test Runner Log",
+              assetKey: "visual_case4",
+              summary: "Visual clue: automated test dashboard showing 48 passed and 2 failed assertions.",
+              description: "A monitor displays an automated testing dashboard: 48 green checkmarks (PASS) and 2 red crosses (FAIL) under 'Cart Edge-Case Suite', alongside a bug ticket form with screenshots.",
+              question: {
+                question: "What does the monitor display?",
+                options: [
+                  "An automated test suite report with pass and fail results",
+                  "A video game scoreboard with player lives",
+                  "A customer marketing email newsletter",
+                  "A cloud billing invoice"
+                ],
+                correctIndex: 0,
+                explanation: "The screen shows 48 passing and 2 failing automated test cases."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["qa_engineer", "data_analyst", "devops_engineer", "backend_dev"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Writes test cases, tests edge cases, and runs automated regression checks.",
+                correct: true,
+                explanation: "Tari executed TC-01 to TC-03 and an automated regression suite."
+              },
+              {
+                text: "Documents clear bug reproduction steps and blocks broken releases.",
+                correct: true,
+                explanation: "She stopped the buggy v2.4 release and filed reproducible bug tickets."
+              },
+              {
+                text: "Analyzes weekly marketing clicks to choose ad budgets.",
+                correct: false,
+                explanation: "Marketing click analysis is Data Analyst work."
+              },
+              {
+                text: "Manages cloud server containers in production.",
+                correct: false,
+                explanation: "Managing cloud containers is DevOps work."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Sharp eyes! Tari is a QA Engineer who guards software quality before users ever see a bug.",
+            vocabulary: ["regression", "edge case", "test case", "reproduce"]
+          }
+        },
+        {
+          id: 5,
+          title: "Case 05: The Laggy Boss Arena",
+          correctProfession: "game_dev",
+          difficulty: "Medium",
+          hint: "This creator works with game loops, frame rates, hitboxes, and player controls.",
+          clues: {
+            written: {
+              format: "Code Snippet",
+              title: "PlayerController.cs — Update Loop",
+              summary: "Written clue: C# game loop script handling jump physics and collision hitboxes.",
+              text: "void Update() {\n  if (Input.GetKeyDown(KeyCode.Space) && isGrounded) {\n    rb.AddForce(Vector2.up * jumpForce);\n  }\n  // TODO: Fix 200 enemy particles spawning every frame -> FPS drops to 18!\n}",
+              question: {
+                question: "Why does the frame rate drop to 18 FPS in the code?",
+                options: [
+                  "Too many enemy particles are spawning every frame",
+                  "The login password is too short",
+                  "The CSS border-radius is too large",
+                  "The spreadsheet formula has a typo"
+                ],
+                correctIndex: 0,
+                explanation: "The TODO comment notes that 200 enemy particles spawning per frame drop FPS to 18."
+              }
+            },
+            spoken: {
+              format: "Playtest Note",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Kevin discusses hitboxes, coyote time, and maintaining 60 FPS.",
+              transcript: [
+                { speaker: "Kevin", voice: "male2", text: "Playtesters say jumping over the lava pit feels unfair." },
+                { speaker: "Rina", voice: "female2", text: "Is the boss hitbox too large?" },
+                { speaker: "Kevin", voice: "male2", text: "Yes! I will shrink the boss collider by 10 percent and pool the fire particles so the game runs smoothly at 60 frames per second." }
+              ],
+              question: {
+                question: "What two game elements will Kevin adjust?",
+                options: [
+                  "The boss collider hitbox and particle pooling for 60 FPS",
+                  "The company payroll database and tax table",
+                  "The SSL certificate on the email server",
+                  "The font size on a privacy policy page"
+                ],
+                correctIndex: 0,
+                explanation: "Kevin adjusts the boss collider size and pools particles to restore 60 FPS."
+              }
+            },
+            visual: {
+              format: "Engine Viewport",
+              assetKey: "visual_case5",
+              summary: "Visual clue: 2D game engine editor showing green hitbox wireframes and FPS meter.",
+              description: "A screen shows a 2D pixel platformer inside a game engine viewport. Green rectangle colliders surround the hero and dragon boss, while an FPS counter in the corner reads '59 FPS'.",
+              question: {
+                question: "What do the green rectangles around characters represent?",
+                options: [
+                  "Collision hitboxes inside a game engine editor",
+                  "Website navigation links",
+                  "Encrypted network packets",
+                  "Customer survey bar charts"
+                ],
+                correctIndex: 0,
+                explanation: "Green collider rectangles are hitboxes used for collision detection in games."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["game_dev", "frontend_dev", "ui_ux_designer", "cyber_analyst"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Programs game loop controls, jump physics, and collision hitboxes.",
+                correct: true,
+                explanation: "The Update() script and green colliders show physics and hitbox coding."
+              },
+              {
+                text: "Optimizes particle spawning to keep gameplay smooth at 60 FPS.",
+                correct: true,
+                explanation: "Kevin pools fire particles to fix the frame-rate drop."
+              },
+              {
+                text: "Audits corporate Wi-Fi networks for password leaks.",
+                correct: false,
+                explanation: "Auditing Wi-Fi networks is Cybersecurity work."
+              },
+              {
+                text: "Creates static company brochures and marketing slides.",
+                correct: false,
+                explanation: "Brochures and slides do not match game engine physics programming."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Level cleared! Kevin is a Game Developer who builds responsive mechanics, physics, and smooth 60 FPS worlds.",
+            vocabulary: ["frame rate", "hitbox", "collider", "game loop"]
+          }
+        },
+        {
+          id: 6,
+          title: "Case 06: The Midnight Deployment Crash",
+          correctProfession: "devops_engineer",
+          difficulty: "Hard",
+          hint: "This engineer builds automated CI/CD pipelines, Docker containers, and cloud server alerts.",
+          clues: {
+            written: {
+              format: "Pipeline Config",
+              title: ".github/workflows/deploy.yml",
+              summary: "Written clue: CI/CD YAML pipeline automating tests, Docker builds, and rollback.",
+              text: "jobs:\n  build_and_deploy:\n    steps:\n      - run: npm test\n      - run: docker build -t codehunt-app:latest .\n      - run: kubectl rollout status deployment/web\n# Alert: Memory limit 256Mi exceeded -> Auto-rollback triggered!",
+              question: {
+                question: "What happened when the container exceeded its 256Mi memory limit?",
+                options: [
+                  "The pipeline triggered an automatic rollback",
+                  "The UI designer changed the font color",
+                  "The game character lost one heart",
+                  "The customer deleted their cart"
+                ],
+                correctIndex: 0,
+                explanation: "The YAML comment notes that exceeding 256Mi triggered an auto-rollback."
+              }
+            },
+            spoken: {
+              format: "Incident Call",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Farhan monitors server uptime, Docker containers, and CI/CD rollbacks.",
+              transcript: [
+                { speaker: "Manager", voice: "female", text: "Farhan, our site briefly went down at 1 AM! Are users affected now?" },
+                { speaker: "Farhan", voice: "male", text: "No, our CI/CD pipeline caught the memory spike and rolled back the Docker container in 20 seconds." },
+                { speaker: "Manager", voice: "female", text: "Great! What is our next step?" },
+                { speaker: "Farhan", voice: "male", text: "I am scaling up the cloud cluster limits and setting up a Slack alert before the morning traffic." }
+              ],
+              question: {
+                question: "How was downtime kept to only 20 seconds?",
+                options: [
+                  "The CI/CD pipeline automatically rolled back the Docker container",
+                  "Farhan manually rewrote the HTML page on his phone",
+                  "A QA tester deleted all user accounts",
+                  "Users cleared their browser history"
+                ],
+                correctIndex: 0,
+                explanation: "The automated CI/CD pipeline rolled back the failing Docker container."
+              }
+            },
+            visual: {
+              format: "Monitoring Dashboard",
+              assetKey: "visual_case6",
+              summary: "Visual clue: server monitoring graph showing CPU/RAM spikes and green pipeline stages.",
+              description: "A dark monitoring screen displays live server CPU and RAM graphs with a sharp spike at 01:00, next to a CI/CD pipeline bar showing: 'Build ✓ -> Test ✓ -> Docker Push ✓ -> Deploy ✓'.",
+              question: {
+                question: "What does the monitoring screen track?",
+                options: [
+                  "Server CPU/RAM health and automated deployment pipeline stages",
+                  "Mobile screen wireframe sketches",
+                  "2D character sprite animations",
+                  "Student English quiz grades"
+                ],
+                correctIndex: 0,
+                explanation: "The dashboard monitors server resources and CI/CD deployment stages."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["devops_engineer", "backend_dev", "qa_engineer", "cyber_analyst"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Configures automated CI/CD pipelines, Docker containers, and rollbacks.",
+                correct: true,
+                explanation: "The YAML workflow and Farhan's call focus on CI/CD, Docker, and Kubernetes rollbacks."
+              },
+              {
+                text: "Monitors cloud server CPU, memory alerts, and system uptime.",
+                correct: true,
+                explanation: "The monitoring graph and Farhan's alert setup keep the service online."
+              },
+              {
+                text: "Writes game physics scripts for character jumping.",
+                correct: false,
+                explanation: "Game physics scripting is Game Developer work."
+              },
+              {
+                text: "Creates Figma wireframes for mobile checkout screens.",
+                correct: false,
+                explanation: "Figma wireframing is UI/UX Designer work."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Mission steady! Farhan is a DevOps Engineer who bridges code and cloud operations so apps stay reliable.",
+            vocabulary: ["deployment", "pipeline", "container", "rollback"]
+          }
+        },
+        {
+          id: 7,
+          title: "Case 07: The Vanishing Player Retention",
+          correctProfession: "data_analyst",
+          difficulty: "Hard",
+          hint: "This detective works with CSV datasets, SQL aggregations, and charts to explain user trends.",
+          clues: {
+            written: {
+              format: "Email Summary",
+              title: "Subject: Why Students Drop Off at Level 3",
+              summary: "Written clue: an email reporting funnel conversion rates from 12,000 user rows.",
+              text: "Hi Leadership Team, I cleaned 12,000 rows of player telemetry this morning. 82% of students finish Level 1 and Level 2, but 61% quit during Level 3 because the average completion time jumps from 2 minutes to 14 minutes. See the attached cohort chart.",
+              question: {
+                question: "What pattern did the report uncover in the 12,000 rows of data?",
+                options: [
+                  "61% of students quit at Level 3 because it takes 14 minutes",
+                  "The login button color is too bright",
+                  "A hacker stole the admin password",
+                  "Docker containers ran out of disk space"
+                ],
+                correctIndex: 0,
+                explanation: "Data analysis showed a 61% drop-off at Level 3 linked to a 14-minute completion spike."
+              }
+            },
+            spoken: {
+              format: "Strategy Sync",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Dewi explains cleaning noisy data and building a retention dashboard.",
+              transcript: [
+                { speaker: "Dewi", voice: "female2", text: "Before you redesign the whole app, look at the funnel metrics I pulled." },
+                { speaker: "Alex", voice: "male2", text: "Are the numbers accurate? Some test accounts had duplicate clicks." },
+                { speaker: "Dewi", voice: "female2", text: "Yes, I removed duplicate rows in Python, grouped completion time by level, and built a clear dashboard for the team." }
+              ],
+              question: {
+                question: "How did Dewi make sure the retention numbers were reliable?",
+                options: [
+                  "She cleaned duplicate rows and grouped metrics by level",
+                  "She guessed the numbers after playing Level 1 once",
+                  "She restarted the web server twice",
+                  "She blocked external IP addresses"
+                ],
+                correctIndex: 0,
+                explanation: "Dewi removed duplicate test rows in Python before building the dashboard."
+              }
+            },
+            visual: {
+              format: "Analytics Chart",
+              assetKey: "visual_case7",
+              summary: "Visual clue: funnel bar chart showing sharp drop at Level 3 alongside cleaned CSV table.",
+              description: "A dashboard shows a blue bar chart titled 'Level Completion Funnel': Level 1 (92%), Level 2 (82%), Level 3 (39%). Next to it is a clean spreadsheet table with columns 'user_id, level, duration_sec'.",
+              question: {
+                question: "What story does the dashboard bar chart communicate?",
+                options: [
+                  "Completion drops sharply from 82% at Level 2 to 39% at Level 3",
+                  "Every level has the exact same player completion rate",
+                  "Server memory usage reached 100% at midnight",
+                  "Three HTML tags are missing closing brackets"
+                ],
+                correctIndex: 0,
+                explanation: "The funnel bars clearly highlight the sharp drop between Level 2 (82%) and Level 3 (39%)."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["data_analyst", "qa_engineer", "backend_dev", "ui_ux_designer"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Cleans messy datasets and removes duplicate rows for accurate metrics.",
+                correct: true,
+                explanation: "Dewi cleaned 12,000 telemetry rows and filtered out duplicates."
+              },
+              {
+                text: "Visualizes retention funnels and user trends in charts for team decisions.",
+                correct: true,
+                explanation: "She presented the Level Completion Funnel chart to guide product fixes."
+              },
+              {
+                text: "Configures Docker clusters and Kubernetes auto-rollbacks.",
+                correct: false,
+                explanation: "Docker and Kubernetes automation belong to DevOps."
+              },
+              {
+                text: "Writes CSS media queries for responsive mobile menus.",
+                correct: false,
+                explanation: "CSS media queries are Frontend Developer tasks."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Insight unlocked! Dewi is a Data Analyst who turns raw numbers into clear stories that guide teams.",
+            vocabulary: ["dataset", "metric", "retention", "dashboard"]
+          }
+        },
+        {
+          id: 8,
+          title: "Case 08: Operation Zero Breach (Final)",
+          correctProfession: "cyber_analyst",
+          difficulty: "Hard",
+          hint: "This guardian hunts security vulnerabilities, SQL injection attempts, and weak encryption.",
+          clues: {
+            written: {
+              format: "Security Advisory",
+              title: "URGENT AUDIT — Auth & Network Report",
+              summary: "Written clue: security audit warning about SQL injection and unencrypted tokens.",
+              text: "Severity: HIGH. During penetration testing, I entered `' OR 1=1 --` into the search box and accessed private records! Also, session tokens lack HTTPS-only flags. Recommendation: Use parameterized queries immediately and rotate leaked API keys.",
+              question: {
+                question: "What major vulnerability was discovered in the search box?",
+                options: [
+                  "SQL injection allowing access to private records",
+                  "A misaligned footer link on tablet screens",
+                  "Slow particle effects in a 2D game",
+                  "Missing alt text on a team photo"
+                ],
+                correctIndex: 0,
+                explanation: "Entering `' OR 1=1 --` exposed private records—a classic SQL injection vulnerability."
+              }
+            },
+            spoken: {
+              format: "Emergency Briefing",
+              audioKey: "",
+              useTTSFallback: true,
+              summary: "Spoken clue: Arman reviews intrusion logs, password hashing, and penetration tests.",
+              transcript: [
+                { speaker: "Chief Hunter", voice: "male", text: "Arman, we saw weird login spikes from overseas IPs last night!" },
+                { speaker: "Arman", voice: "male2", text: "I blocked those brute-force IPs on the firewall and checked our audit logs." },
+                { speaker: "Chief Hunter", voice: "male", text: "Was any student data stolen?" },
+                { speaker: "Arman", voice: "male2", text: "No data leaked, because passwords were encrypted. Now we must patch that SQL injection flaw." }
+              ],
+              question: {
+                question: "Why was no student password stolen during the brute-force attempt?",
+                options: [
+                  "Passwords were encrypted and the suspicious IPs were blocked",
+                  "The login screen used Special Elite font",
+                  "The QA team deleted the login form",
+                  "The Data Analyst hid the chart"
+                ],
+                correctIndex: 0,
+                explanation: "Arman confirmed passwords were encrypted and blocked the attacking IPs."
+              }
+            },
+            visual: {
+              format: "Security Scanner Output",
+              assetKey: "visual_case8",
+              summary: "Visual clue: vulnerability scan screen highlighting SQLi risk and encryption status.",
+              description: "A security terminal displays a shield icon with 'Firewall: ACTIVE', 'Brute-Force IPs Blocked: 14', and a red warning box: 'Vulnerability Found: Input Sanitization Needed on /search'.",
+              question: {
+                question: "What action does the red warning box on the security terminal demand?",
+                options: [
+                  "Add input sanitization on the /search route",
+                  "Add more confetti animation to the homepage",
+                  "Change the wireframe button from gray to yellow",
+                  "Increase enemy jump height in Level 3"
+                ],
+                correctIndex: 0,
+                explanation: "The red alert warns that /search needs proper input sanitization."
+              }
+            }
+          },
+          accusation: {
+            professionOptions: ["cyber_analyst", "devops_engineer", "backend_dev", "qa_engineer"],
+            reasonsToPick: 2,
+            reasons: [
+              {
+                text: "Performs penetration testing to uncover vulnerabilities like SQL injection.",
+                correct: true,
+                explanation: "The audit uncovered SQL injection and unencrypted flags during penetration testing."
+              },
+              {
+                text: "Monitors firewall intrusion logs, blocks brute-force attacks, and checks encryption.",
+                correct: true,
+                explanation: "Arman blocked 14 brute-force IPs and verified password encryption."
+              },
+              {
+                text: "Sketches mobile screen wireframes and conducts user interviews.",
+                correct: false,
+                explanation: "Wireframes and user interviews belong to UI/UX Designers."
+              },
+              {
+                text: "Builds retention funnel bar charts from marketing surveys.",
+                correct: false,
+                explanation: "Retention charts belong to Data Analysts."
+              }
+            ]
+          },
+          whoDoesWhat: {
+            instruction: "Final Sprint Challenge: Match each CodeHunt task-force member to their real profession based on the evidence!",
+            professionOptions: ["ui_ux_designer", "backend_dev", "devops_engineer", "cyber_analyst"],
+            members: [
+              {
+                name: "Maya",
+                correctProfession: "ui_ux_designer",
+                evidence: "Redesigned the security warning modal in Figma so users clearly understand 2FA setup."
+              },
+              {
+                name: "Dito",
+                correctProfession: "backend_dev",
+                evidence: "Rewrote the /search API endpoint using parameterized SQL queries."
+              },
+              {
+                name: "Farhan",
+                correctProfession: "devops_engineer",
+                evidence: "Deployed the patched Docker container via CI/CD with zero downtime."
+              },
+              {
+                name: "Arman",
+                correctProfession: "cyber_analyst",
+                evidence: "Verified the patch with a follow-up penetration scan and rotated all API keys."
+              }
+            ]
+          },
+          caseClosed: {
+            summary: "Agency Victory! Arman is a Cybersecurity Analyst who shields apps, user data, and networks from threats.",
+            vocabulary: ["vulnerability", "encryption", "firewall", "penetration test"]
+          }
+        }
+      ],
+      vocabulary: [
+        { word: "wireframe", meaningId: "kerangka rancangan tata letak layar (sketsa awal UI)", unlockedInCase: 1 },
+        { word: "prototype", meaningId: "purwarupa interaktif untuk menguji alur aplikasi", unlockedInCase: 1 },
+        { word: "usability", meaningId: "tingkat kemudahan penggunaan aplikasi oleh pengguna", unlockedInCase: 1 },
+        { word: "user flow", meaningId: "alur langkah pengguna saat memakai aplikasi", unlockedInCase: 1 },
+        { word: "responsive", meaningId: "tampilan yang otomatis menyesuaikan ukuran layar HP/laptop", unlockedInCase: 2 },
+        { word: "media query", meaningId: "aturan CSS untuk mengatur gaya pada lebar layar tertentu", unlockedInCase: 2 },
+        { word: "DOM", meaningId: "struktur objek dokumen HTML yang dimanipulasi JavaScript", unlockedInCase: 2 },
+        { word: "DevTools", meaningId: "alat pengembang bawaan browser untuk memeriksa HTML/CSS/JS", unlockedInCase: 2 },
+        { word: "endpoint", meaningId: "alamat URL API di server yang menerima permintaan data", unlockedInCase: 3 },
+        { word: "database", meaningId: "basis data terstruktur tempat menyimpan informasi aplikasi", unlockedInCase: 3 },
+        { word: "query", meaningId: "perintah untuk mengambil atau mengubah data di database", unlockedInCase: 3 },
+        { word: "status code", meaningId: "kode angka respons server HTTP (mis. 200 OK, 504 Timeout)", unlockedInCase: 3 },
+        { word: "regression", meaningId: "pengujian ulang untuk memastikan fitur lama tidak rusak setelah update", unlockedInCase: 4 },
+        { word: "edge case", meaningId: "kondisi masukan ekstrem atau tidak biasa yang berpotensi memicu bug", unlockedInCase: 4 },
+        { word: "test case", meaningId: "skenario langkah uji terstruktur untuk memeriksa fitur aplikasi", unlockedInCase: 4 },
+        { word: "reproduce", meaningId: "mengulang langkah tertentu agar bug yang sama muncul kembali", unlockedInCase: 4 },
+        { word: "frame rate", meaningId: "jumlah gambar (frame) yang ditampilkan per detik (FPS)", unlockedInCase: 5 },
+        { word: "hitbox", meaningId: "area batas deteksi tabrakan di sekitar karakter atau objek gim", unlockedInCase: 5 },
+        { word: "collider", meaningId: "komponen fisik di game engine untuk mendeteksi tumbukan", unlockedInCase: 5 },
+        { word: "game loop", meaningId: "siklus kode berulang yang memperbarui logika dan tampilan gim", unlockedInCase: 5 },
+        { word: "deployment", meaningId: "proses merilis aplikasi ke server agar dapat dipakai pengguna", unlockedInCase: 6 },
+        { word: "pipeline", meaningId: "rangkaian proses otomatis dari uji kode hingga rilis (CI/CD)", unlockedInCase: 6 },
+        { word: "container", meaningId: "wadah terisolasi (mis. Docker) berisi aplikasi dan dependensinya", unlockedInCase: 6 },
+        { word: "rollback", meaningId: "mengembalikan aplikasi ke versi stabil sebelumnya saat terjadi eror", unlockedInCase: 6 },
+        { word: "dataset", meaningId: "kumpulan data terstruktur yang siap diolah dan dianalisis", unlockedInCase: 7 },
+        { word: "metric", meaningId: "ukuran kuantitatif untuk menilai kinerja atau perilaku pengguna", unlockedInCase: 7 },
+        { word: "retention", meaningId: "tingkat pengguna yang terus kembali memakai aplikasi", unlockedInCase: 7 },
+        { word: "dashboard", meaningId: "panel visual berisi grafik dan ringkasan metrik penting", unlockedInCase: 7 },
+        { word: "vulnerability", meaningId: "celah keamanan pada sistem yang dapat dimanfaatkan penyerang", unlockedInCase: 8 },
+        { word: "encryption", meaningId: "pengacakan data menjadi kode rahasia agar tidak terbaca pihak lain", unlockedInCase: 8 },
+        { word: "firewall", meaningId: "sistem penjaga lalu lintas jaringan yang memblokir akses mencurigakan", unlockedInCase: 8 },
+        { word: "penetration test", meaningId: "simulasi serangan terkendali untuk menemukan celah keamanan sistem", unlockedInCase: 8 }
+      ]
+    };
+
+    /* =====================================================================
+       2. ASSETS — PETA PATH GAMBAR BUKTI VISUAL (KOSONG = PLACEHOLDER)
+       Guru cukup mengisi URL/path file gambar Canva di sini saat aset siap.
+       ===================================================================== */
+    const ASSETS = {
+      visual_case1: "",
+      visual_case2: "",
+      visual_case3: "",
+      visual_case4: "",
+      visual_case5: "",
+      visual_case6: "",
+      visual_case7: "",
+      visual_case8: ""
+    };
+
+    /* =====================================================================
+       3. UTILITAS UMUM (shuffle, checksum deterministik, escapeHtml)
+       ===================================================================== */
+    const Utils = {
+      // Pengacakan Fisher-Yates tanpa mengubah array asli
+      shuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      },
+
+      // Checksum deterministik 4 karakter alfanumerik huruf besar/angka
+      // Input: gabungan nama detektif, skor akhir, dan mode
+      checksum(name, finalScore, mode) {
+        const cleanName = String(name || "").trim().toUpperCase();
+        const cleanMode = String(mode || "rookie").toUpperCase();
+        const input = cleanName + "|" + String(Number(finalScore) || 0) + "|" + cleanMode;
+        const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // bebas karakter ambigu O/0/I/1
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9e3779b9;
+        for (let i = 0; i < input.length; i++) {
+          const c = input.charCodeAt(i);
+          h1 ^= c;
+          h1 = Math.imul(h1, 0x01000193) >>> 0;
+          h2 = (Math.imul(h2 ^ (c + i * 17), 0x85ebca6b)) >>> 0;
+        }
+        const combined = ((h1 ^ (h2 >>> 3)) >>> 0);
+        let code = "";
+        let val = combined;
+        for (let k = 0; k < 4; k++) {
+          code += alphabet[val % alphabet.length];
+          val = Math.floor(val / alphabet.length) + ((h1 >>> (k * 5)) & 31);
+        }
+        return code;
+      },
+
+      escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+
+      formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      },
+
+      getProfession(id) {
+        return GAME_DATA.professions.find((p) => p.id === id) || { id, name: id, icon: "💼", shortDesc: "" };
+      },
+
+      getCaseById(id) {
+        return GAME_DATA.cases.find((c) => c.id === id);
+      }
+    };
+
+    /* =====================================================================
+       4. STORAGE — PENYIMPANAN LOCALSTORAGE AMAN (TRY/CATCH)
+       ===================================================================== */
+    const STORAGE_KEY = "job_detective_pplg_v1";
+    const MUTE_KEY = "job_detective_muted_v1";
+
+    const Storage = {
+      loadProgress() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      },
+
+      saveProgress(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          // Abaikan diam-diam jika localStorage diblokir browser
+        }
+      },
+
+      clearProgress() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Abaikan
+        }
+      },
+
+      loadMuted() {
+        try {
+          return window.localStorage.getItem(MUTE_KEY) === "1";
+        } catch (err) {
+          return false;
+        }
+      },
+
+      saveMuted(muted) {
+        try {
+          window.localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+        } catch (err) {
+          // Abaikan
+        }
+      }
+    };
+
+    /* =====================================================================
+       5. AUDIO ENGINE — WEB AUDIO API TANPA BERKAS EKSTERNAL
+       ===================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      muted: Storage.loadMuted(),
+      musicTimer: null,
+      musicStep: 0,
+
+      ensureContext() {
+        if (this.muted) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!this.ctx) {
+          try {
+            this.ctx = new AudioCtx();
+          } catch (err) {
+            return null;
+          }
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        Storage.saveMuted(this.muted);
+        if (this.muted) {
+          this.stopMusic();
+        } else {
+          this.ensureContext();
+          this.playClick();
+          this.startMusic();
+        }
+        renderTopbar();
+      },
+
+      playTone(freq, duration, type, volume, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      playClick() {
+        this.playTone(680, 0.055, "triangle", 0.07);
+      },
+
+      playOpen() {
+        this.playTone(392, 0.09, "sine", 0.06, 0);
+        this.playTone(523.25, 0.12, "sine", 0.06, 0.06);
+      },
+
+      playCorrect() {
+        this.playTone(523.25, 0.11, "triangle", 0.1, 0);
+        this.playTone(659.25, 0.12, "triangle", 0.1, 0.09);
+        this.playTone(783.99, 0.2, "triangle", 0.11, 0.18);
+      },
+
+      playWrong() {
+        this.playTone(220, 0.14, "sawtooth", 0.06, 0);
+        this.playTone(174.61, 0.22, "sawtooth", 0.06, 0.12);
+      },
+
+      playStamp() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      },
+
+      playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => this.playTone(n, 0.24, "triangle", 0.1, idx * 0.1));
+      },
+
+      // Musik latar noir-techno pelan berulang
+      startMusic() {
+        if (this.muted || this.musicTimer) return;
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const bassPattern = [110, 0, 130.81, 0, 146.83, 130.81, 98, 0];
+        this.musicTimer = window.setInterval(() => {
+          if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+          const freq = bassPattern[this.musicStep % bassPattern.length];
+          this.musicStep++;
+          if (!freq) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(340, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }, 520);
+      },
+
+      stopMusic() {
+        if (this.musicTimer) {
+          window.clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+    };
+
+    /* =====================================================================
+       6. TTS ENGINE — AUDIO DIALOG LISAN & PENGUCAPAN KOSAKATA
+       ===================================================================== */
+    const TTSEngine = {
+      isPlaying: false,
+      activeLineIndex: -1,
+      activeSpeaker: "",
+      speedMode: "normal", // 'normal' (0.9) atau 'slow' (0.7)
+      audioEl: null,
+      runToken: 0,
+
+      isSupported() {
+        return typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+      },
+
+      stop() {
+        this.runToken++;
+        this.isPlaying = false;
+        this.activeLineIndex = -1;
+        this.activeSpeaker = "";
+        if (this.audioEl) {
+          try {
+            this.audioEl.pause();
+            this.audioEl.currentTime = 0;
+          } catch (e) {}
+          this.audioEl = null;
+        }
+        if (this.isSupported()) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+      },
+
+      pickVoiceForRole(voiceTag) {
+        if (!this.isSupported()) return { voiceObj: null, pitch: 1 };
+        const voices = window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+        const pitchMap = {
+          male: 0.9,
+          male2: 0.78,
+          female: 1.18,
+          female2: 1.32
+        };
+        const pitch = pitchMap[voiceTag] || 1.0;
+        let voiceObj = null;
+        if (voices.length > 0) {
+          const idxMap = { male: 0, female: 1, male2: 2, female2: 3 };
+          voiceObj = voices[(idxMap[voiceTag] || 0) % voices.length];
+        }
+        return { voiceObj, pitch };
+      },
+
+      speakWord(word) {
+        this.stop();
+        if (!this.isSupported()) return;
+        const utt = new SpeechSynthesisUtterance(word);
+        utt.lang = "en-US";
+        utt.rate = 0.85;
+        const { voiceObj } = this.pickVoiceForRole("female");
+        if (voiceObj) utt.voice = voiceObj;
+        window.speechSynthesis.speak(utt);
+      },
+
+      playSpokenClue(spokenClue, onUpdate) {
+        this.stop();
+        const token = ++this.runToken;
+
+        // Jika guru sudah mengisi berkas audioKey, coba putar file audio lebih dulu
+        if (spokenClue.audioKey) {
+          const audio = new Audio(spokenClue.audioKey);
+          audio.playbackRate = this.speedMode === "slow" ? 0.78 : 1.0;
+          this.audioEl = audio;
+          this.isPlaying = true;
+          this.activeSpeaker = "Recorded Audio";
+          onUpdate();
+
+          audio.onended = () => {
+            if (token !== this.runToken) return;
+            this.isPlaying = false;
+            this.activeSpeaker = "";
+            onUpdate();
+          };
+          audio.onerror = () => {
+            if (token !== this.runToken) return;
+            this.audioEl = null;
+            this.playTTSLines(spokenClue.transcript, token, onUpdate);
+          };
+          audio.play().catch(() => {
+            if (token !== this.runToken) return;
+            this.audioEl = null;
+            this.playTTSLines(spokenClue.transcript, token, onUpdate);
+          });
+          return;
+        }
+
+        this.playTTSLines(spokenClue.transcript, token, onUpdate);
+      },
+
+      playTTSLines(lines, token, onUpdate) {
+        if (!this.isSupported() || !Array.isArray(lines) || lines.length === 0) {
+          this.isPlaying = false;
+          onUpdate();
+          return;
+        }
+
+        this.isPlaying = true;
+        let index = 0;
+
+        const speakNext = () => {
+          if (token !== this.runToken) return;
+          if (index >= lines.length) {
+            this.isPlaying = false;
+            this.activeLineIndex = -1;
+            this.activeSpeaker = "";
+            onUpdate();
+            return;
+          }
+
+          const line = lines[index];
+          this.activeLineIndex = index;
+          this.activeSpeaker = line.speaker;
+          onUpdate();
+
+          const utt = new SpeechSynthesisUtterance(line.text);
+          utt.lang = "en-US";
+          utt.rate = this.speedMode === "slow" ? 0.7 : 0.9;
+          const { voiceObj, pitch } = this.pickVoiceForRole(line.voice);
+          if (voiceObj) utt.voice = voiceObj;
+          utt.pitch = pitch;
+
+          utt.onend = () => {
+            if (token !== this.runToken) return;
+            index++;
+            speakNext();
+          };
+          utt.onerror = () => {
+            if (token !== this.runToken) return;
+            index++;
+            speakNext();
+          };
+
+          window.speechSynthesis.speak(utt);
+        };
+
+        speakNext();
+      }
+    };
+
+    /* =====================================================================
+       7. SCORE ENGINE — MENGHITUNG SKOR BERDASARKAN GAME_DATA.scoring
+       ===================================================================== */
+    const ScoreEngine = {
+      calculateCaseBreakdown(caseObj, inv, modeKey) {
+        const isFinal = caseObj.id === 8 && Boolean(caseObj.whoDoesWhat);
+        const cfg = isFinal ? GAME_DATA.scoring.finalCase : GAME_DATA.scoring.standardCase;
+        const modeCfg = GAME_DATA.modes[modeKey] || GAME_DATA.modes.rookie;
+
+        const cluesScore = (inv.clues.written.score || 0) + (inv.clues.spoken.score || 0) + (inv.clues.visual.score || 0);
+
+        let professionScore = 0;
+        if (inv.accusation.profSolved) {
+          professionScore = inv.accusation.profAttempts === 1 ? cfg.professionFirstTry : cfg.professionSecondTry;
+        }
+
+        const reasonUnit = cfg.reasonsBoth / (caseObj.accusation.reasonsToPick || 2);
+        const reasonsScore = Math.round((inv.accusation.correctReasonsCount || 0) * reasonUnit);
+
+        let whoDoesWhatScore = 0;
+        if (isFinal) {
+          const totalMembers = caseObj.whoDoesWhat.members.length || 1;
+          whoDoesWhatScore = Math.round(cfg.whoDoesWhat * ((inv.accusation.wdwCorrectCount || 0) / totalMembers));
+        }
+
+        const eligibleForBonus = inv.hintsUsed === 0 && (!modeCfg.timer || !inv.timedOut);
+        const bonusScore = eligibleForBonus ? cfg.noHintBonus : 0;
+
+        const hintPenaltyTotal = modeCfg.hintPenalty > 0 ? inv.hintsUsed * modeCfg.hintPenalty : 0;
+        const rawTotal = cluesScore + professionScore + reasonsScore + whoDoesWhatScore + bonusScore - hintPenaltyTotal;
+        const total = Math.max(0, Math.min(100, Math.round(rawTotal)));
+
+        let stars = 1;
+        if (total >= 85) stars = 3;
+        else if (total >= 60) stars = 2;
+
+        return {
+          isFinal,
+          cluesScore,
+          professionScore,
+          reasonsScore,
+          whoDoesWhatScore,
+          bonusScore,
+          hintPenaltyTotal,
+          total,
+          stars
+        };
+      },
+
+      getFinalAverage(caseResults) {
+        const totalCases = GAME_DATA.cases.length;
+        if (!totalCases) return 0;
+        let sum = 0;
+        for (const c of GAME_DATA.cases) {
+          const res = caseResults[c.id];
+          sum += res ? res.total : 0;
+        }
+        return Math.round(sum / totalCases);
+      },
+
+      getRank(finalScore) {
+        const ranks = GAME_DATA.scoring.ranks || [];
+        return ranks.find((r) => finalScore >= r.min && finalScore <= r.max) || ranks[0] || { title: "Detective" };
+      }
+    };
+
+    /* =====================================================================
+       8. STATE APLIKASI & INISIALISASI KASUS AKTIF
+       ===================================================================== */
+    const state = {
+      scene: "MENU",
+      overlay: null, // 'NOTEBOOK' | 'INSTRUCTIONS' | 'ZOOM' | 'RESET_CONFIRM' | null
+      notebookTab: "professions",
+      detectiveName: "",
+      mode: "rookie",
+      hasSavedProgress: false,
+
+      // Progres tersimpan
+      unlockedCaseId: 1,
+      caseResults: {}, // { [caseId]: { total, stars, breakdown } }
+      unlockedProfessions: [],
+      unlockedVocabulary: [],
+      highlights: [], // [{ word, caseId }]
+      totalHintsUsed: 0,
+      clueStats: {
+        written: { firstTry: 0, attempts: 0 },
+        spoken: { firstTry: 0, attempts: 0 },
+        visual: { firstTry: 0, attempts: 0 }
+      },
+
+      // State sementara saat memainkan 1 kasus
+      activeCaseId: 1,
+      activeClueType: "written",
+      highlightToolActive: false,
+      transcriptVisible: false,
+      inv: null,
+      timerHandle: null,
+
+      // Feedback & UI sementara
+      menuError: "",
+      copyNotice: "",
+      wdwSelectedMember: null
+    };
+
+    function hydrateFromStorage() {
+      const saved = Storage.loadProgress();
+      if (!saved) {
+        state.hasSavedProgress = false;
+        return;
+      }
+      state.detectiveName = saved.detectiveName || "";
+      state.mode = saved.mode && GAME_DATA.modes[saved.mode] ? saved.mode : "rookie";
+      state.unlockedCaseId = Number(saved.unlockedCaseId) || 1;
+      state.caseResults = saved.caseResults || {};
+      state.unlockedProfessions = Array.isArray(saved.unlockedProfessions) ? saved.unlockedProfessions : [];
+      state.unlockedVocabulary = Array.isArray(saved.unlockedVocabulary) ? saved.unlockedVocabulary : [];
+      state.highlights = Array.isArray(saved.highlights) ? saved.highlights : [];
+      state.totalHintsUsed = Number(saved.totalHintsUsed) || 0;
+      if (saved.clueStats) state.clueStats = saved.clueStats;
+      state.hasSavedProgress = Boolean(state.detectiveName && (Object.keys(state.caseResults).length > 0 || state.unlockedCaseId > 1));
+    }
+
+    function persistProgress() {
+      Storage.saveProgress({
+        detectiveName: state.detectiveName,
+        mode: state.mode,
+        unlockedCaseId: state.unlockedCaseId,
+        caseResults: state.caseResults,
+        unlockedProfessions: state.unlockedProfessions,
+        unlockedVocabulary: state.unlockedVocabulary,
+        highlights: state.highlights,
+        totalHintsUsed: state.totalHintsUsed,
+        clueStats: state.clueStats
+      });
+      state.hasSavedProgress = true;
+    }
+
+    function makeShuffledQuestion(qObj) {
+      const mapped = qObj.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === qObj.correctIndex
+      }));
+      return {
+        prompt: qObj.question,
+        explanation: qObj.explanation || "",
+        options: Utils.shuffle(mapped),
+        attempts: 0,
+        selectedDisplayIndex: null,
+        done: false,
+        solvedCorrectly: false,
+        score: 0,
+        feedbackText: "",
+        feedbackType: "" // 'ok' | 'err' | 'info'
+      };
+    }
+
+    function startCaseInvestigation(caseId) {
+      const caseObj = Utils.getCaseById(caseId);
+      if (!caseObj) return;
+      stopCaseTimer();
+      TTSEngine.stop();
+
+      const modeCfg = GAME_DATA.modes[state.mode];
+      const shuffledProfs = Utils.shuffle(caseObj.accusation.professionOptions);
+      const shuffledReasons = Utils.shuffle(caseObj.accusation.reasons.map((r, idx) => ({ ...r, id: idx })));
+
+      state.activeCaseId = caseId;
+      state.activeClueType = "written";
+      state.highlightToolActive = false;
+      state.transcriptVisible = !TTSEngine.isSupported();
+      state.wdwSelectedMember = null;
+
+      state.inv = {
+        hintsUsed: 0,
+        hint1Shown: false,
+        eliminatedProfId: null,
+        secondsLeft: modeCfg.timer ? modeCfg.timerSecondsPerCase : 0,
+        timedOut: false,
+        clues: {
+          written: { opened: true, ...makeShuffledQuestion(caseObj.clues.written.question) },
+          spoken: { opened: false, ...makeShuffledQuestion(caseObj.clues.spoken.question) },
+          visual: { opened: false, ...makeShuffledQuestion(caseObj.clues.visual.question) }
+        },
+        accusation: {
+          step: 1, // 1 = pilih profesi, 2 = pilih alasan, 3 = Who Does What (khusus kasus 8)
+          profOptions: shuffledProfs,
+          selectedProfId: null,
+          profAttempts: 0,
+          profSolved: false,
+          profLockedOut: false,
+          profFeedback: "",
+          profFeedbackType: "",
+          reasonsOptions: shuffledReasons,
+          selectedReasonIds: [],
+          reasonsSubmitted: false,
+          correctReasonsCount: 0,
+          wdwMatches: {}, // { memberName: profId }
+          wdwOptions: caseObj.whoDoesWhat ? Utils.shuffle(caseObj.whoDoesWhat.professionOptions) : [],
+          wdwSubmitted: false,
+          wdwCorrectCount: 0
+        }
+      };
+
+      if (modeCfg.timer) {
+        startCaseTimer();
+      }
+      SceneManager.go("INVESTIGATION");
+    }
+
+    function startCaseTimer() {
+      stopCaseTimer();
+      state.timerHandle = window.setInterval(() => {
+        if (!state.inv || (state.scene !== "INVESTIGATION" && state.scene !== "ACCUSATION")) return;
+        if (state.inv.secondsLeft > 0) {
+          state.inv.secondsLeft--;
+          const timerEl = document.getElementById("pro-timer-readout");
+          const barEl = document.getElementById("pro-timer-bar");
+          if (timerEl && barEl) {
+            const totalSec = GAME_DATA.modes.pro.timerSecondsPerCase;
+            const pct = Math.max(0, (state.inv.secondsLeft / totalSec) * 100);
+            timerEl.textContent = state.inv.secondsLeft > 0
+              ? "Time left: " + Utils.formatTime(state.inv.secondsLeft)
+              : "Time expired — no-hint bonus unavailable (keep investigating!)";
+            barEl.style.width = pct + "%";
+            barEl.className = "timer-fill" + (state.inv.secondsLeft === 0 ? " expired" : pct < 30 ? " warning" : "");
+          }
+          if (state.inv.secondsLeft === 0) {
+            state.inv.timedOut = true;
+          }
+        }
+      }, 1000);
+    }
+
+    function stopCaseTimer() {
+      if (state.timerHandle) {
+        window.clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      }
+    }
+
+    /* =====================================================================
+       9. SCENE MANAGER & KOMPONEN REUSABLE
+       ===================================================================== */
+    const SceneManager = {
+      go(nextScene) {
+        if (nextScene !== "INVESTIGATION") {
+          TTSEngine.stop();
+        }
+        if (nextScene !== "INVESTIGATION" && nextScene !== "ACCUSATION") {
+          stopCaseTimer();
+        }
+        state.scene = nextScene;
+        state.overlay = null;
+        renderAll();
+        const main = document.getElementById("app");
+        if (main) main.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      },
+
+      openOverlay(name) {
+        AudioEngine.playOpen();
+        state.overlay = name;
+        renderModal();
+      },
+
+      closeOverlay() {
+        AudioEngine.playClick();
+        state.overlay = null;
+        renderModal();
+      }
+    };
+
+    function renderTopbar() {
+      const topbar = document.getElementById("topbar");
+      const solvedCount = Object.keys(state.caseResults).length;
+      const statusText = state.detectiveName
+        ? `${Utils.escapeHtml(state.detectiveName)} · ${GAME_DATA.modes[state.mode].label} · ${solvedCount}/${GAME_DATA.cases.length} Solved`
+        : `${GAME_DATA.meta.subject} · ${GAME_DATA.meta.grade}`;
+
+      topbar.innerHTML = `
+        <div class="topbar-inner">
+          <button type="button" class="brand-btn" id="btn-home-brand" aria-label="Return to Main Menu">
+            <span>🕵️</span>
+            <span>CodeHunt Agency</span>
+          </button>
+          <div class="topbar-actions">
+            <span class="topbar-status tabular">${statusText}</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-open-notebook">
+              📒 Notebook
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-open-instructions">
+              ❓ Guide
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-mute" aria-pressed="${AudioEngine.muted}">
+              ${AudioEngine.muted ? "🔇 Muted" : "🔊 Sound"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-home-brand").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("MENU");
+      };
+      document.getElementById("btn-open-notebook").onclick = () => {
+        state.notebookTab = "professions";
+        SceneManager.openOverlay("NOTEBOOK");
+      };
+      document.getElementById("btn-open-instructions").onclick = () => {
+        SceneManager.openOverlay("INSTRUCTIONS");
+      };
+      document.getElementById("btn-toggle-mute").onclick = () => {
+        AudioEngine.toggleMute();
+      };
+    }
+
+    function renderClueCardHTML(caseObj, type) {
+      const clue = caseObj.clues[type];
+      const icons = { written: "📄 Written Clue", spoken: "🎙️ Spoken Clue", visual: "📷 Visual Clue" };
+      const caseHighlights = state.highlights.filter((h) => h.caseId === caseObj.id).map((h) => h.word);
+      const hlSnippet = type === "written" && caseHighlights.length > 0
+        ? `<p style="margin:0.4rem 0 0; font-size:0.88rem;"><strong>Keywords noted:</strong> ${caseHighlights.map(Utils.escapeHtml).join(", ")}</p>`
+        : "";
+
+      return `
+        <article class="clue-card">
+          <div class="meta-line" style="margin-bottom:0.25rem;">
+            <span>${icons[type]}</span>
+            <span aria-hidden="true">·</span>
+            <span style="color: var(--cyan-text-on-cream);">✓ Collected</span>
+          </div>
+          <p style="margin:0; font-size:0.95rem;">${Utils.escapeHtml(clue.summary)}</p>
+          ${hlSnippet}
+        </article>
+      `;
+    }
+
+    /* =====================================================================
+       10. SCENE RENDERERS
+       ===================================================================== */
+
+    /* --- 10.1 MENU --- */
+    function renderMenu(root) {
+      const solvedCount = Object.keys(state.caseResults).length;
+      const canContinue = state.hasSavedProgress;
+
+      root.innerHTML = `
+        <section class="grid-2" aria-labelledby="menu-title">
+          <div class="paper-sheet">
+            <div class="meta-line">
+              <span>${Utils.escapeHtml(GAME_DATA.meta.subject)}</span>
+              <span aria-hidden="true">·</span>
+              <span>Grade ${Utils.escapeHtml(GAME_DATA.meta.grade)}</span>
+              <span aria-hidden="true">·</span>
+              <span>Level ${Utils.escapeHtml(GAME_DATA.meta.level)}</span>
+            </div>
+            <h1 id="menu-title">${Utils.escapeHtml(GAME_DATA.meta.title)}</h1>
+            <p style="font-size:1.05rem; font-weight:700;">${Utils.escapeHtml(GAME_DATA.meta.tagline)}</p>
+            <hr class="divider" />
+
+            <form id="menu-form" novalidate>
+              <div style="margin-bottom:1rem;">
+                <label class="field-label" for="detective-name-input">
+                  Detective Name / Nama Detektif (required, max 14 characters)
+                </label>
+                <input
+                  type="text"
+                  id="detective-name-input"
+                  class="text-input"
+                  maxlength="14"
+                  placeholder="e.g. RakaXI"
+                  value="${Utils.escapeHtml(state.detectiveName)}"
+                  required
+                />
+                ${state.menuError ? `<div class="feedback-box feedback-err" role="alert">✕ ${Utils.escapeHtml(state.menuError)}</div>` : ""}
+              </div>
+
+              <div style="margin-bottom:1.15rem;">
+                <span class="field-label">Investigation Mode / Pilih Mode</span>
+                <div class="mode-grid">
+                  <button type="button" class="mode-option" data-mode="rookie" aria-pressed="${state.mode === "rookie"}">
+                    <strong>🛡️ Rookie Mode</strong>
+                    <span>No timer, unlimited hints with zero penalty, and 2 accusation attempts per case.</span>
+                  </button>
+                  <button type="button" class="mode-option" data-mode="pro" aria-pressed="${state.mode === "pro"}">
+                    <strong>⚡ Pro Mode</strong>
+                    <span>180-second timer per case, max 2 hints (-5 pts each), and 1 accusation attempt.</span>
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                ${canContinue ? `
+                  <button type="submit" class="btn btn-primary btn-block" data-action="continue">
+                    ▶ Continue Investigation (${solvedCount}/${GAME_DATA.cases.length} Solved)
+                  </button>
+                  <button type="button" class="btn btn-paper btn-block" id="btn-reset-progress">
+                    ↺ Reset Progress / Mulai Ulang
+                  </button>
+                ` : `
+                  <button type="submit" class="btn btn-primary btn-block" data-action="play">
+                    ▶ Play / Mulai Investigasi
+                  </button>
+                `}
+              </div>
+            </form>
+          </div>
+
+          <aside class="navy-panel">
+            <h2>CodeHunt Agency Briefing</h2>
+            <p>Welcome, detective! Tech startups hire CodeHunt Agency to identify which software engineering role fits each team challenge.</p>
+            <p>You will solve <strong>8 mystery cases</strong> by inspecting three evidence types in every folder:</p>
+            <ul style="padding-left:1.25rem; margin:0 0 1.1rem;">
+              <li><strong>Written Clue</strong> — job ads, emails, bug reports, and READMEs.</li>
+              <li><strong>Spoken Clue</strong> — workplace voice memos and standup dialogues with full transcripts.</li>
+              <li><strong>Visual Clue</strong> — desk evidence snapshots, diagrams, and editor previews.</li>
+            </ul>
+            <hr class="divider-light" />
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+              <button type="button" class="btn btn-secondary" id="menu-notebook-btn">📒 Detective Notebook</button>
+              <button type="button" class="btn btn-secondary" id="menu-guide-btn">❓ Instructions</button>
+              <button type="button" class="btn btn-secondary" id="menu-credits-btn">🎖️ Credits</button>
+            </div>
+          </aside>
+        </section>
+      `;
+
+      document.querySelectorAll(".mode-option").forEach((btn) => {
+        btn.onclick = () => {
+          AudioEngine.playClick();
+          state.mode = btn.getAttribute("data-mode");
+          if (state.detectiveName) persistProgress();
+          renderMenu(root);
+        };
+      });
+
+      document.getElementById("menu-form").onsubmit = (e) => {
+        e.preventDefault();
+        AudioEngine.ensureContext();
+        AudioEngine.startMusic();
+        const input = document.getElementById("detective-name-input");
+        const val = input.value.trim();
+        if (!val) {
+          AudioEngine.playWrong();
+          state.menuError = "Please enter your Detective Name (1–14 characters) before starting.";
+          renderMenu(root);
+          document.getElementById("detective-name-input").focus();
+          return;
+        }
+        state.menuError = "";
+        state.detectiveName = val.slice(0, 14);
+        persistProgress();
+        AudioEngine.playCorrect();
+        if (canContinue) {
+          SceneManager.go("CASE_MAP");
+        } else {
+          SceneManager.go("BRIEFING");
+        }
+      };
+
+      const resetBtn = document.getElementById("btn-reset-progress");
+      if (resetBtn) {
+        resetBtn.onclick = () => SceneManager.openOverlay("RESET_CONFIRM");
+      }
+      document.getElementById("menu-notebook-btn").onclick = () => SceneManager.openOverlay("NOTEBOOK");
+      document.getElementById("menu-guide-btn").onclick = () => SceneManager.openOverlay("INSTRUCTIONS");
+      document.getElementById("menu-credits-btn").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("CREDITS");
+      };
+    }
+
+    /* --- 10.2 BRIEFING --- */
+    function renderBriefing(root) {
+      root.innerHTML = `
+        <section class="paper-sheet" aria-labelledby="briefing-title">
+          <div class="meta-line">
+            <span>CodeHunt Agency HQ</span>
+            <span aria-hidden="true">·</span>
+            <span>Agent: ${Utils.escapeHtml(state.detectiveName)}</span>
+          </div>
+          <h1 id="briefing-title">Chief Hunter's Mission Briefing</h1>
+
+          <div class="doc-box" style="background-color:#FAF4E6;">
+            <p><strong>Chief Hunter:</strong> "Welcome aboard, Detective ${Utils.escapeHtml(state.detectiveName)}! At CodeHunt Agency, tech companies ask us to find the right specialist for their team."</p>
+            <p>"In each of the 8 cases, you will examine <strong>three different clues</strong>: a written document, a spoken conversation, and a visual snapshot."</p>
+            <p>"Read carefully, listen closely, and collect all three Clue Cards before stepping onto the Accusation Board."</p>
+            <p style="margin-bottom:0;">"Case 01 is your training case—your score still counts! Ready to solve your first mystery?"</p>
+          </div>
+
+          <h2>Quick Agency Toolkit Tour</h2>
+          <div class="grid-2 grid-2-equal" style="margin-bottom:1.1rem;">
+            <div class="doc-box">
+              <h3>📄 Written & 🔍 Highlighter</h3>
+              <p style="margin-bottom:0;">Switch on the <strong>Magnifying Glass Highlighter</strong> to tap important English keywords. Saved words appear in your Detective Notebook.</p>
+            </div>
+            <div class="doc-box">
+              <h3>🎙️ Spoken & 📜 Transcript</h3>
+              <p style="margin-bottom:0;">Use <strong>Play</strong>, <strong>Replay</strong>, and <strong>Normal/Slow</strong> speed buttons. You can open the full written transcript anytime with one tap.</p>
+            </div>
+            <div class="doc-box">
+              <h3>📷 Visual & 🔎 Zoom</h3>
+              <p style="margin-bottom:0;">Inspect photos or evidence diagrams closely using the <strong>Zoom Evidence</strong> button.</p>
+            </div>
+            <div class="doc-box">
+              <h3>💡 Hints & Scoring</h3>
+              <p style="margin-bottom:0;"><strong>Hint 1</strong> gives an English clue. <strong>Hint 2</strong> crosses out one wrong profession on the Accusation Board.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <button type="button" class="btn btn-primary" id="btn-start-case1">
+              ▶ Start Case 01 (Training Case)
+            </button>
+            <button type="button" class="btn btn-paper" id="btn-goto-map">
+              📁 Open Case Board
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btn-start-case1").onclick = () => {
+        AudioEngine.playOpen();
+        startCaseInvestigation(1);
+      };
+      document.getElementById("btn-goto-map").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("CASE_MAP");
+      };
+    }
+
+    /* --- 10.3 CASE_MAP --- */
+    function renderCaseMap(root) {
+      const solvedCount = Object.keys(state.caseResults).length;
+      const allSolved = solvedCount === GAME_DATA.cases.length;
+
+      const foldersHtml = GAME_DATA.cases.map((c) => {
+        const res = state.caseResults[c.id];
+        const isUnlocked = c.id <= state.unlockedCaseId || Boolean(res);
+        const starsStr = res ? "★".repeat(res.stars) + "☆".repeat(3 - res.stars) : "☆☆☆";
+
+        return `
+          <article class="case-folder ${isUnlocked ? "" : "locked"}" data-tab="CASE 0${c.id}">
+            <div>
+              <div class="meta-line" style="margin-bottom:0.35rem;">
+                <span>${Utils.escapeHtml(c.difficulty)}</span>
+                ${c.id === 1 ? `<span>· Training</span>` : ""}
+                ${c.id === 8 ? `<span>· Final Case</span>` : ""}
+              </div>
+              <h3 style="margin-bottom:0.45rem;">${Utils.escapeHtml(c.title)}</h3>
+              ${res ? `<div class="stamp-solved">SOLVED</div>` : ""}
+            </div>
+            <div>
+              <p class="tabular" style="margin:0.4rem 0 0.7rem; font-weight:800;">
+                ${res ? `Best: ${res.total}/100 · ${starsStr}` : isUnlocked ? "Ready to investigate" : "🔒 Locked (solve previous case)"}
+              </p>
+              ${isUnlocked ? `
+                <button type="button" class="btn ${res ? "btn-paper" : "btn-primary"} btn-block btn-open-case" data-case-id="${c.id}">
+                  ${res ? "↺ Replay Case" : "🔎 Investigate"}
+                </button>
+              ` : `
+                <button type="button" class="btn btn-secondary btn-block" disabled>
+                  🔒 Locked
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <section aria-labelledby="map-title">
+          <div class="navy-panel" style="margin-bottom:1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+            <div>
+              <h1 id="map-title" style="margin-bottom:0.35rem;">Agency Case Board</h1>
+              <p style="margin:0;">Select an unlocked case folder to begin. (${solvedCount} of ${GAME_DATA.cases.length} cases solved)</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              ${allSolved ? `
+                <button type="button" class="btn btn-primary" id="btn-view-final-report">
+                  🏆 View Final Report
+                </button>
+              ` : ""}
+              <button type="button" class="btn btn-secondary" id="btn-back-briefing">
+                📋 Briefing
+              </button>
+            </div>
+          </div>
+
+          <div class="folder-grid">
+            ${foldersHtml}
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll(".btn-open-case").forEach((btn) => {
+        btn.onclick = () => {
+          AudioEngine.playOpen();
+          startCaseInvestigation(Number(btn.getAttribute("data-case-id")));
+        };
+      });
+
+      const finalBtn = document.getElementById("btn-view-final-report");
+      if (finalBtn) {
+        finalBtn.onclick = () => {
+          AudioEngine.playFanfare();
+          SceneManager.go("FINAL_REPORT");
+        };
+      }
+      document.getElementById("btn-back-briefing").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("BRIEFING");
+      };
+    }
+
+    /* --- 10.4 INVESTIGATION --- */
+    function renderInteractiveWrittenText(caseObj) {
+      const clue = caseObj.clues.written;
+      const isCodeFormat = /readme|code|snippet|config|test checklist/i.test(clue.format);
+      const caseHlSet = new Set(
+        state.highlights.filter((h) => h.caseId === caseObj.id).map((h) => h.word.toLowerCase())
+      );
+
+      // Tokenisasi teks per baris & kata agar dapat diklik untuk highlight
+      const lines = clue.text.split("\n");
+      const renderedLines = lines.map((line) => {
+        const tokens = line.split(/(\s+)/);
+        return tokens.map((tok) => {
+          if (/^\s+$/.test(tok) || tok === "") return tok;
+          const clean = tok.replace(/^[^a-zA-Z0-9_'-]+|[^a-zA-Z0-9_'-]+$/g, "");
+          if (!clean) return Utils.escapeHtml(tok);
+          const isHl = caseHlSet.has(clean.toLowerCase());
+          return `<span class="hl-word ${isHl ? "highlighted" : ""}" role="button" tabindex="0" data-word="${Utils.escapeHtml(clean)}" aria-pressed="${isHl}">${Utils.escapeHtml(tok)}</span>`;
+        }).join("");
+      }).join("<br>");
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.65rem;">
+          <div class="meta-line" style="margin:0;">
+            <span>📄 ${Utils.escapeHtml(clue.format)}</span>
+            <span aria-hidden="true">·</span>
+            <span>${Utils.escapeHtml(clue.title)}</span>
+          </div>
+          <button type="button" class="btn btn-sm ${state.highlightToolActive ? "btn-primary" : "btn-paper"}" id="btn-toggle-hl" aria-pressed="${state.highlightToolActive}">
+            🔍 ${state.highlightToolActive ? "Highlighter ON (tap words)" : "Magnifying Highlighter"}
+          </button>
+        </div>
+        <div class="doc-box ${isCodeFormat ? "is-code" : ""}" id="written-doc-area">
+          ${renderedLines}
+        </div>
+        <p style="font-size:0.88rem; margin-top:-0.4rem; opacity:0.9;">
+          Tip: ${state.highlightToolActive ? "Tap or click any word above to save it to your Detective Notebook." : "Turn on the Magnifying Highlighter (or click any word) to mark keywords."}
+        </p>
+      `;
+    }
+
+    function renderSpokenClueBody(caseObj) {
+      const clue = caseObj.clues.spoken;
+      const ttsOk = TTSEngine.isSupported();
+      const speakerInfo = TTSEngine.isPlaying
+        ? `🎙️ Speaking now: <strong>${Utils.escapeHtml(TTSEngine.activeSpeaker)}</strong>`
+        : ttsOk
+          ? "Press Play to listen to the workplace conversation."
+          : "Audio synthesis is unavailable on this device. Transcript is shown automatically.";
+
+      const linesHtml = clue.transcript.map((line, idx) => {
+        const active = TTSEngine.isPlaying && TTSEngine.activeLineIndex === idx;
+        return `
+          <div class="transcript-line ${active ? "speaking" : ""}">
+            <strong>${Utils.escapeHtml(line.speaker)}:</strong> ${Utils.escapeHtml(line.text)}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="meta-line">
+          <span>🎙️ ${Utils.escapeHtml(clue.format)}</span>
+          <span aria-hidden="true">·</span>
+          <span>English (en-US)</span>
+        </div>
+        <div class="doc-box">
+          <p id="spoken-status-line" style="margin-bottom:0.85rem;">${speakerInfo}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-audio-play">
+              ${TTSEngine.isPlaying ? "⏹ Stop" : "▶ Play Audio"}
+            </button>
+            <button type="button" class="btn btn-paper btn-sm" id="btn-audio-replay">
+              ↺ Replay
+            </button>
+            <button type="button" class="btn btn-paper btn-sm" id="btn-audio-speed" aria-pressed="${TTSEngine.speedMode === "slow"}">
+              🐢 Speed: ${TTSEngine.speedMode === "slow" ? "Slow (0.7x)" : "Normal (0.9x)"}
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-transcript" aria-expanded="${state.transcriptVisible}">
+              📜 ${state.transcriptVisible ? "Hide Transcript" : "Show Transcript"}
+            </button>
+          </div>
+          ${state.transcriptVisible ? `
+            <div class="transcript-box" aria-label="Audio Transcript">
+              ${linesHtml}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderVisualClueBody(caseObj) {
+      const clue = caseObj.clues.visual;
+      const assetPath = ASSETS[clue.assetKey] || "";
+      const prof = Utils.getProfession(caseObj.correctProfession);
+
+      const visualMedia = assetPath
+        ? `<img src="${Utils.escapeHtml(assetPath)}" alt="${Utils.escapeHtml(clue.description)}" class="evidence-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+           <div class="evidence-visual-canvas" style="display:none;">
+             <div style="font-size:3rem;" aria-hidden="true">${prof.icon}</div>
+             <div style="font-weight:800;">Evidence Photo · ${Utils.escapeHtml(clue.format)}</div>
+           </div>`
+        : `<div class="evidence-visual-canvas">
+             <div style="font-size:3.2rem;" aria-hidden="true">${prof.icon}</div>
+             <div style="font-family:var(--font-display); font-size:1.1rem; color:var(--accent-gold);">
+               EVIDENCE PHOTO · ${Utils.escapeHtml(clue.format)}
+             </div>
+           </div>`;
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.65rem;">
+          <div class="meta-line" style="margin:0;">
+            <span>📷 ${Utils.escapeHtml(clue.format)}</span>
+          </div>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-zoom-visual">
+            🔎 Zoom Evidence
+          </button>
+        </div>
+        <div class="evidence-photo-frame">
+          <div class="evidence-tape" aria-hidden="true"></div>
+          ${visualMedia}
+          <p style="margin:0; text-align:left; font-size:0.98rem;">
+            <strong>Evidence Description:</strong> ${Utils.escapeHtml(clue.description)}
+          </p>
+        </div>
+      `;
+    }
+
+    function renderInvestigation(root) {
+      const caseObj = Utils.getCaseById(state.activeCaseId);
+      const inv = state.inv;
+      const modeCfg = GAME_DATA.modes[state.mode];
+      const activeType = state.activeClueType;
+      const clueState = inv.clues[activeType];
+
+      const allCluesDone = inv.clues.written.done && inv.clues.spoken.done && inv.clues.visual.done;
+      const completedCount = ["written", "spoken", "visual"].filter((t) => inv.clues[t].done).length;
+
+      const clueStatusLabel = (type) => {
+        const c = inv.clues[type];
+        if (c.done) return "✓ Solved";
+        if (c.opened) return "● Opened";
+        return "○ Unopened";
+      };
+
+      const pctTimer = modeCfg.timer ? Math.max(0, (inv.secondsLeft / modeCfg.timerSecondsPerCase) * 100) : 100;
+
+      const clueBodyHtml = activeType === "written"
+        ? renderInteractiveWrittenText(caseObj)
+        : activeType === "spoken"
+          ? renderSpokenClueBody(caseObj)
+          : renderVisualClueBody(caseObj);
+
+      const optionsHtml = clueState.options.map((opt, idx) => {
+        let cls = "option-btn";
+        let badge = "";
+        if (clueState.done) {
+          if (opt.isCorrect) {
+            cls += " is-correct";
+            badge = "✓ Correct";
+          } else if (clueState.selectedDisplayIndex === idx) {
+            cls += " is-wrong";
+            badge = "✕ Wrong";
+          }
+        } else if (clueState.selectedDisplayIndex === idx && clueState.attempts === 1) {
+          cls += " is-wrong";
+          badge = "✕ Try again";
+        }
+        return `
+          <button type="button" class="${cls}" data-opt-idx="${idx}" ${clueState.done ? "disabled" : ""}>
+            <span>${Utils.escapeHtml(opt.text)}</span>
+            ${badge ? `<span style="white-space:nowrap;">${badge}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      const hintLimitReached = inv.hintsUsed >= modeCfg.hintLimitPerCase;
+      const hintBtnLabel = !inv.hint1Shown
+        ? `💡 Hint 1 (Clue Tip)`
+        : !inv.eliminatedProfId
+          ? `💡 Hint 2 (Eliminate 1 Option)`
+          : `💡 All Case Hints Used`;
+
+      root.innerHTML = `
+        <section aria-labelledby="inv-title">
+          <!-- Bar Atas Kasus: Judul, Timer Pro, Hint -->
+          <div class="navy-panel" style="margin-bottom:1.1rem;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+              <div>
+                <div class="meta-line" style="margin-bottom:0.2rem;">
+                  <span>${Utils.escapeHtml(caseObj.difficulty)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular">${completedCount}/3 Clues Completed</span>
+                </div>
+                <h1 id="inv-title" style="margin:0;">${Utils.escapeHtml(caseObj.title)}</h1>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-use-hint" ${(inv.hint1Shown && inv.eliminatedProfId) || hintLimitReached ? "disabled" : ""}>
+                  ${hintBtnLabel}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-inv-map">
+                  ← Case Map
+                </button>
+              </div>
+            </div>
+
+            ${modeCfg.timer ? `
+              <div style="margin-top:0.85rem;">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:700; margin-bottom:0.25rem;">
+                  <span id="pro-timer-readout" class="tabular">
+                    ${inv.secondsLeft > 0 ? "Time left: " + Utils.formatTime(inv.secondsLeft) : "Time expired — no-hint bonus unavailable (keep investigating!)"}
+                  </span>
+                  <span class="tabular">Hints: ${inv.hintsUsed}/${modeCfg.hintLimitPerCase}</span>
+                </div>
+                <div class="timer-track">
+                  <div id="pro-timer-bar" class="timer-fill ${inv.secondsLeft === 0 ? "expired" : pctTimer < 30 ? "warning" : ""}" style="width:${pctTimer}%"></div>
+                </div>
+              </div>
+            ` : `
+              <p style="margin:0.6rem 0 0; font-size:0.9rem; opacity:0.9;">
+                Rookie Mode · Unlimited hints (no penalty) · Hints used: <strong class="tabular">${inv.hintsUsed}</strong>
+              </p>
+            `}
+
+            ${inv.hint1Shown ? `
+              <div class="feedback-box feedback-info" style="margin-top:0.75rem;">
+                💡 <strong>Hint 1:</strong> ${Utils.escapeHtml(caseObj.hint)}
+                ${inv.eliminatedProfId ? `<br/>💡 <strong>Hint 2:</strong> Eliminated 1 wrong profession from the Accusation Board (${Utils.escapeHtml(Utils.getProfession(inv.eliminatedProfId).name)}).` : ""}
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- 3 Tab Bukti -->
+          <div class="clue-tabs" role="tablist" aria-label="Evidence Documents">
+            <button type="button" class="clue-tab" role="tab" data-clue="written" aria-selected="${activeType === "written"}">
+              <span>📄 Written</span>
+              <span class="tabular">${clueStatusLabel("written")}</span>
+            </button>
+            <button type="button" class="clue-tab" role="tab" data-clue="spoken" aria-selected="${activeType === "spoken"}">
+              <span>🎙️ Spoken</span>
+              <span class="tabular">${clueStatusLabel("spoken")}</span>
+            </button>
+            <button type="button" class="clue-tab" role="tab" data-clue="visual" aria-selected="${activeType === "visual"}">
+              <span>📷 Visual</span>
+              <span class="tabular">${clueStatusLabel("visual")}</span>
+            </button>
+          </div>
+
+          <!-- Layout 2 Kolom di Layar Lebar: Dokumen Bukti + Pertanyaan & Papan Kartu -->
+          <div class="grid-2">
+            <div class="paper-sheet">
+              ${clueBodyHtml}
+              <hr class="divider" />
+              <h3>Comprehension Check</h3>
+              <p style="font-weight:700; margin-bottom:0.5rem;">${Utils.escapeHtml(clueState.prompt)}</p>
+              <div class="option-list">
+                ${optionsHtml}
+              </div>
+              ${clueState.feedbackText ? `
+                <div class="feedback-box ${clueState.feedbackType === "ok" ? "feedback-ok" : "feedback-err"}" role="status">
+                  ${Utils.escapeHtml(clueState.feedbackText)}
+                </div>
+              ` : ""}
+            </div>
+
+            <aside class="navy-panel">
+              <h2>Clue Cards Board</h2>
+              <p style="font-size:0.95rem;">Complete all 3 evidence checks to unlock the Accusation Board.</p>
+              <div class="clue-cards-rack" style="margin-bottom:1.1rem;">
+                ${["written", "spoken", "visual"].map((t) =>
+                  inv.clues[t].done
+                    ? renderClueCardHTML(caseObj, t)
+                    : `<div class="doc-box" style="background:rgba(19,30,48,0.65); color:var(--text-cream); border-style:dashed; border-color:rgba(243,233,210,0.28); margin:0;">
+                         <strong>${t.toUpperCase()} CLUE</strong> — Answer the question to collect this card.
+                       </div>`
+                ).join("")}
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btn-go-accusation" ${allCluesDone ? "" : "disabled"}>
+                🕵️ Go to Accusation Board (${completedCount}/3)
+              </button>
+            </aside>
+          </div>
+        </section>
+      `;
+
+      // Navigasi tab bukti
+      document.querySelectorAll(".clue-tab").forEach((tab) => {
+        tab.onclick = () => {
+          const next = tab.getAttribute("data-clue");
+          if (next !== "spoken") TTSEngine.stop();
+          AudioEngine.playOpen();
+          state.activeClueType = next;
+          inv.clues[next].opened = true;
+          renderInvestigation(root);
+        };
+      });
+
+      // Kembali ke Case Map
+      document.getElementById("btn-inv-map").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("CASE_MAP");
+      };
+
+      // Tombol Hint
+      document.getElementById("btn-use-hint").onclick = () => {
+        if (inv.hintsUsed >= modeCfg.hintLimitPerCase) return;
+        AudioEngine.playOpen();
+        inv.hintsUsed++;
+        state.totalHintsUsed++;
+        if (!inv.hint1Shown) {
+          inv.hint1Shown = true;
+        } else if (!inv.eliminatedProfId) {
+          const wrongIds = inv.accusation.profOptions.filter((id) => id !== caseObj.correctProfession);
+          if (wrongIds.length > 0) {
+            inv.eliminatedProfId = wrongIds[0];
+          }
+        }
+        persistProgress();
+        renderInvestigation(root);
+      };
+
+      // Fitur Highlighter Kaca Pembesar (Written)
+      const hlBtn = document.getElementById("btn-toggle-hl");
+      if (hlBtn) {
+        hlBtn.onclick = () => {
+          AudioEngine.playClick();
+          state.highlightToolActive = !state.highlightToolActive;
+          renderInvestigation(root);
+        };
+      }
+
+      document.querySelectorAll(".hl-word").forEach((el) => {
+        const toggleWord = () => {
+          const word = el.getAttribute("data-word");
+          if (!word) return;
+          AudioEngine.playClick();
+          const idx = state.highlights.findIndex((h) => h.caseId === caseObj.id && h.word.toLowerCase() === word.toLowerCase());
+          if (idx >= 0) {
+            state.highlights.splice(idx, 1);
+          } else {
+            state.highlights.push({ word, caseId: caseObj.id });
+          }
+          persistProgress();
+          renderInvestigation(root);
+        };
+        el.onclick = toggleWord;
+        el.onkeydown = (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            toggleWord();
+          }
+        };
+      });
+
+      // Kontrol Audio (Spoken)
+      const playBtn = document.getElementById("btn-audio-play");
+      if (playBtn) {
+        playBtn.onclick = () => {
+          if (TTSEngine.isPlaying) {
+            TTSEngine.stop();
+            renderInvestigation(root);
+          } else {
+            TTSEngine.playSpokenClue(caseObj.clues.spoken, () => {
+              if (state.scene === "INVESTIGATION" && state.activeClueType === "spoken") {
+                renderInvestigation(root);
+              }
+            });
+          }
+        };
+      }
+
+      const replayBtn = document.getElementById("btn-audio-replay");
+      if (replayBtn) {
+        replayBtn.onclick = () => {
+          TTSEngine.playSpokenClue(caseObj.clues.spoken, () => {
+            if (state.scene === "INVESTIGATION" && state.activeClueType === "spoken") {
+              renderInvestigation(root);
+            }
+          });
+        };
+      }
+
+      const speedBtn = document.getElementById("btn-audio-speed");
+      if (speedBtn) {
+        speedBtn.onclick = () => {
+          AudioEngine.playClick();
+          TTSEngine.speedMode = TTSEngine.speedMode === "normal" ? "slow" : "normal";
+          if (TTSEngine.isPlaying) {
+            TTSEngine.playSpokenClue(caseObj.clues.spoken, () => {
+              if (state.scene === "INVESTIGATION" && state.activeClueType === "spoken") {
+                renderInvestigation(root);
+              }
+            });
+          } else {
+            renderInvestigation(root);
+          }
+        };
+      }
+
+      const transcriptBtn = document.getElementById("btn-toggle-transcript");
+      if (transcriptBtn) {
+        transcriptBtn.onclick = () => {
+          AudioEngine.playClick();
+          state.transcriptVisible = !state.transcriptVisible;
+          renderInvestigation(root);
+        };
+      }
+
+      // Zoom Visual
+      const zoomBtn = document.getElementById("btn-zoom-visual");
+      if (zoomBtn) {
+        zoomBtn.onclick = () => SceneManager.openOverlay("ZOOM");
+      }
+
+      // Jawaban pertanyaan petunjuk (melacak opsi acak ke isCorrect)
+      document.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.onclick = () => {
+          if (clueState.done) return;
+          const idx = Number(btn.getAttribute("data-opt-idx"));
+          const chosen = clueState.options[idx];
+          if (!chosen) return;
+
+          clueState.selectedDisplayIndex = idx;
+          clueState.attempts++;
+
+          if (clueState.attempts === 1) {
+            state.clueStats[activeType].attempts++;
+            if (chosen.isCorrect) state.clueStats[activeType].firstTry++;
+          }
+
+          const maxPts = GAME_DATA.scoring.standardCase.clueCorrect;
+          if (chosen.isCorrect) {
+            AudioEngine.playCorrect();
+            clueState.done = true;
+            clueState.solvedCorrectly = true;
+            clueState.score = clueState.attempts === 1 ? maxPts : Math.round(maxPts / 2);
+            clueState.feedbackType = "ok";
+            clueState.feedbackText = `✓ Correct! (+${clueState.score} pts) ${clueState.explanation}`;
+          } else if (clueState.attempts === 1) {
+            AudioEngine.playWrong();
+            clueState.feedbackType = "err";
+            clueState.feedbackText = `✕ Not quite. Re-read the ${activeType} evidence carefully and try one more time!`;
+          } else {
+            AudioEngine.playWrong();
+            clueState.done = true;
+            clueState.solvedCorrectly = false;
+            clueState.score = 0;
+            clueState.feedbackType = "err";
+            const rightOpt = clueState.options.find((o) => o.isCorrect);
+            clueState.feedbackText = `✕ 0 pts. Correct answer: "${rightOpt.text}". ${clueState.explanation}`;
+          }
+          persistProgress();
+          renderInvestigation(root);
+        };
+      });
+
+      document.getElementById("btn-go-accusation").onclick = () => {
+        AudioEngine.playOpen();
+        SceneManager.go("ACCUSATION");
+      };
+    }
+
+    /* --- 10.5 ACCUSATION --- */
+    function finishCaseAndSave(caseObj) {
+      stopCaseTimer();
+      const breakdown = ScoreEngine.calculateCaseBreakdown(caseObj, state.inv, state.mode);
+      const prev = state.caseResults[caseObj.id];
+      if (!prev || breakdown.total >= prev.total) {
+        state.caseResults[caseObj.id] = breakdown;
+      }
+
+      if (!state.unlockedProfessions.includes(caseObj.correctProfession)) {
+        state.unlockedProfessions.push(caseObj.correctProfession);
+      }
+
+      for (const word of caseObj.caseClosed.vocabulary) {
+        if (!state.unlockedVocabulary.includes(word)) {
+          state.unlockedVocabulary.push(word);
+        }
+      }
+
+      if (caseObj.id >= state.unlockedCaseId && caseObj.id < GAME_DATA.cases.length) {
+        state.unlockedCaseId = caseObj.id + 1;
+      }
+
+      state.lastCaseBreakdown = breakdown;
+      persistProgress();
+      AudioEngine.playStamp();
+      window.setTimeout(() => AudioEngine.playFanfare(), 260);
+      SceneManager.go("CASE_RESULT");
+    }
+
+    function renderAccusation(root) {
+      const caseObj = Utils.getCaseById(state.activeCaseId);
+      const acc = state.inv.accusation;
+      const modeCfg = GAME_DATA.modes[state.mode];
+      const trueProf = Utils.getProfession(caseObj.correctProfession);
+
+      const boardHtml = `
+        <div class="corkboard" style="margin-bottom:1.25rem;">
+          <div class="yarn-board-layout">
+            <svg class="yarn-svg" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden="true">
+              <line class="yarn-line" x1="250" y1="48" x2="450" y2="140" />
+              <line class="yarn-line" x1="250" y1="140" x2="450" y2="140" />
+              <line class="yarn-line" x1="250" y1="232" x2="450" y2="140" />
+            </svg>
+            <div class="clue-cards-rack" style="position:relative; z-index:2;">
+              ${renderClueCardHTML(caseObj, "written")}
+              ${renderClueCardHTML(caseObj, "spoken")}
+              ${renderClueCardHTML(caseObj, "visual")}
+            </div>
+            <div class="suspect-card">
+              <div style="font-size:3rem; line-height:1.1;" aria-hidden="true">
+                ${acc.step > 1 ? trueProf.icon : "❔"}
+              </div>
+              <h2 style="margin:0.45rem 0 0.25rem;">
+                ${acc.step > 1 ? Utils.escapeHtml(trueProf.name) : "Hidden Role"}
+              </h2>
+              <p style="margin:0; font-size:0.95rem;">
+                ${acc.step === 1
+                  ? "Connect the 3 clues above and identify the true profession."
+                  : acc.step === 2
+                    ? "Role identified! Now select 2 supporting reasons."
+                    : "Final Challenge: Match every team member to their role!"}
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let stepPanelHtml = "";
+
+      if (acc.step === 1) {
+        const availableProfs = acc.profOptions.filter((id) => id !== state.inv.eliminatedProfId);
+        const attemptsLeft = Math.max(0, modeCfg.maxAccusationAttempts - acc.profAttempts);
+
+        stepPanelHtml = `
+          <div class="paper-sheet">
+            <div class="meta-line">
+              <span>Step 1 of ${caseObj.whoDoesWhat ? "3" : "2"}</span>
+              <span aria-hidden="true">·</span>
+              <span class="tabular">Attempts left: ${attemptsLeft}</span>
+            </div>
+            <h2>Who Is the Hidden Role?</h2>
+            <p>Choose the profession that matches all three clues, then press <strong>Accuse!</strong></p>
+
+            <div class="profession-grid" style="margin-bottom:1rem;">
+              ${availableProfs.map((id) => {
+                const p = Utils.getProfession(id);
+                const selected = acc.selectedProfId === id;
+                return `
+                  <button type="button" class="prof-card ${selected ? "selected" : ""}" data-prof-id="${id}" ${acc.profLockedOut ? "disabled" : ""}>
+                    <div style="font-size:1.35rem; margin-bottom:0.2rem;">${p.icon} <strong>${Utils.escapeHtml(p.name)}</strong></div>
+                    <div style="font-size:0.9rem;">${Utils.escapeHtml(p.shortDesc)}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            ${acc.profFeedback ? `
+              <div class="feedback-box ${acc.profFeedbackType === "ok" ? "feedback-ok" : "feedback-err"}" style="margin-bottom:0.9rem;" role="status">
+                ${Utils.escapeHtml(acc.profFeedback)}
+              </div>
+            ` : ""}
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+              ${acc.profLockedOut ? `
+                <button type="button" class="btn btn-primary" id="btn-step1-continue">
+                  Continue to Step 2 →
+                </button>
+              ` : `
+                <button type="button" class="btn btn-primary" id="btn-accuse-submit" ${acc.selectedProfId ? "" : "disabled"}>
+                  ⚖️ Accuse!
+                </button>
+                <button type="button" class="btn btn-paper" id="btn-back-inv">
+                  ← Review Clues
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (acc.step === 2) {
+        const need = caseObj.accusation.reasonsToPick || 2;
+        stepPanelHtml = `
+          <div class="paper-sheet">
+            <div class="meta-line">
+              <span>Step 2 of ${caseObj.whoDoesWhat ? "3" : "2"}</span>
+              <span aria-hidden="true">·</span>
+              <span>Select exactly ${need} reasons (${acc.selectedReasonIds.length}/${need})</span>
+            </div>
+            <h2>Why Is It ${Utils.escapeHtml(trueProf.name)}?</h2>
+            <p>Select <strong>${need}</strong> evidence-based reasons that prove this role.</p>
+
+            <div class="option-list" style="margin-bottom:1rem;">
+              ${acc.reasonsOptions.map((r) => {
+                const picked = acc.selectedReasonIds.includes(r.id);
+                let cls = "option-btn";
+                let icon = picked ? "☑" : "☐";
+                if (acc.reasonsSubmitted) {
+                  if (r.correct) {
+                    cls += " is-correct";
+                    icon = "✓ Correct";
+                  } else if (picked) {
+                    cls += " is-wrong";
+                    icon = "✕ Wrong";
+                  } else {
+                    icon = "—";
+                  }
+                } else if (picked) {
+                  cls += " selected";
+                }
+                return `
+                  <button type="button" class="${cls}" data-reason-id="${r.id}" ${acc.reasonsSubmitted ? "disabled" : ""}>
+                    <span>${Utils.escapeHtml(r.text)}</span>
+                    <span style="white-space:nowrap;">${icon}</span>
+                  </button>
+                  ${acc.reasonsSubmitted ? `
+                    <p style="margin:-0.35rem 0 0.35rem 0.5rem; font-size:0.9rem; color:${r.correct ? "var(--cyan-text-on-cream)" : "var(--red-text-on-cream)"}; font-weight:700;">
+                      ${r.correct ? "✓" : "✕"} ${Utils.escapeHtml(r.explanation)}
+                    </p>
+                  ` : ""}
+                `;
+              }).join("")}
+            </div>
+
+            ${!acc.reasonsSubmitted ? `
+              <button type="button" class="btn btn-primary" id="btn-submit-reasons" ${acc.selectedReasonIds.length === need ? "" : "disabled"}>
+                ✓ Submit Reasons
+              </button>
+            ` : `
+              <button type="button" class="btn btn-primary" id="btn-after-reasons">
+                ${caseObj.whoDoesWhat ? "Continue to Step 3: Who Does What? →" : "🏁 Close Case & View Score →"}
+              </button>
+            `}
+          </div>
+        `;
+      } else if (acc.step === 3 && caseObj.whoDoesWhat) {
+        const wdw = caseObj.whoDoesWhat;
+        const allMatched = wdw.members.every((m) => Boolean(acc.wdwMatches[m.name]));
+
+        stepPanelHtml = `
+          <div class="paper-sheet">
+            <div class="meta-line">
+              <span>Step 3 of 3</span>
+              <span aria-hidden="true">·</span>
+              <span>Final Team Challenge</span>
+            </div>
+            <h2>Who Does What?</h2>
+            <p>${Utils.escapeHtml(wdw.instruction)}</p>
+            <p style="font-size:0.9rem; opacity:0.9;">
+              <strong>How to match:</strong> Drag a profession onto a team member, OR tap a member then tap a profession!
+            </p>
+
+            <div class="wdw-grid" style="margin-bottom:1rem;">
+              <div>
+                <h3>Team Members</h3>
+                ${wdw.members.map((m) => {
+                  const matchedId = acc.wdwMatches[m.name];
+                  const matchedProf = matchedId ? Utils.getProfession(matchedId) : null;
+                  const isActive = state.wdwSelectedMember === m.name;
+                  const isCorrect = acc.wdwSubmitted && matchedId === m.correctProfession;
+                  return `
+                    <div class="wdw-member ${isActive ? "active-pick" : ""}" data-member="${Utils.escapeHtml(m.name)}" tabindex="0" role="button" aria-pressed="${isActive}">
+                      <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>👤 ${Utils.escapeHtml(m.name)}</strong>
+                        ${acc.wdwSubmitted ? `<span>${isCorrect ? "✓ Correct" : "✕ Should be " + Utils.escapeHtml(Utils.getProfession(m.correctProfession).name)}</span>` : ""}
+                      </div>
+                      <div class="wdw-dropzone">
+                        <span>${matchedProf ? `${matchedProf.icon} ${Utils.escapeHtml(matchedProf.name)}` : "Drop or tap a profession here"}</span>
+                        ${matchedProf && !acc.wdwSubmitted ? `<button type="button" class="btn btn-paper btn-sm btn-clear-match" data-clear-member="${Utils.escapeHtml(m.name)}" style="min-height:36px; padding:0.2rem 0.55rem;">Clear</button>` : ""}
+                      </div>
+                      ${acc.wdwSubmitted ? `
+                        <p style="margin:0.45rem 0 0; font-size:0.9rem;">
+                          <strong>Evidence:</strong> ${Utils.escapeHtml(m.evidence)}
+                        </p>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div>
+                <h3>Professions</h3>
+                ${acc.wdwOptions.map((profId) => {
+                  const p = Utils.getProfession(profId);
+                  return `
+                    <button type="button" class="wdw-role-chip" draggable="${!acc.wdwSubmitted}" data-wdw-prof="${profId}" ${acc.wdwSubmitted ? "disabled" : ""}>
+                      <span>${p.icon}</span>
+                      <span>${Utils.escapeHtml(p.name)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            ${!acc.wdwSubmitted ? `
+              <button type="button" class="btn btn-primary" id="btn-submit-wdw" ${allMatched ? "" : "disabled"}>
+                ✓ Submit Team Matches
+              </button>
+            ` : `
+              <button type="button" class="btn btn-primary" id="btn-finish-case8">
+                🏁 Close Final Case & View Score →
+              </button>
+            `}
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <section aria-labelledby="acc-title">
+          <h1 id="acc-title" style="margin-bottom:0.85rem;">Accusation Board · ${Utils.escapeHtml(caseObj.title)}</h1>
+          ${boardHtml}
+          ${stepPanelHtml}
+        </section>
+      `;
+
+      // Event Step 1
+      if (acc.step === 1) {
+        document.querySelectorAll(".prof-card").forEach((card) => {
+          card.onclick = () => {
+            if (acc.profLockedOut) return;
+            AudioEngine.playClick();
+            acc.selectedProfId = card.getAttribute("data-prof-id");
+            renderAccusation(root);
+          };
+        });
+
+        const backInv = document.getElementById("btn-back-inv");
+        if (backInv) {
+          backInv.onclick = () => {
+            AudioEngine.playClick();
+            SceneManager.go("INVESTIGATION");
+          };
+        }
+
+        const accuseBtn = document.getElementById("btn-accuse-submit");
+        if (accuseBtn) {
+          accuseBtn.onclick = () => {
+            if (!acc.selectedProfId) return;
+            acc.profAttempts++;
+            if (acc.selectedProfId === caseObj.correctProfession) {
+              AudioEngine.playCorrect();
+              acc.profSolved = true;
+              acc.step = 2;
+              renderAccusation(root);
+            } else {
+              AudioEngine.playWrong();
+              if (acc.profAttempts < modeCfg.maxAccusationAttempts) {
+                acc.profFeedbackType = "err";
+                acc.profFeedback = "✕ Not the hidden role! Re-check the written, spoken, and visual clues carefully and try once more.";
+                acc.selectedProfId = null;
+              } else {
+                acc.profSolved = false;
+                acc.profLockedOut = true;
+                acc.profFeedbackType = "err";
+                acc.profFeedback = `✕ Out of accusation attempts (0 profession pts). The true hidden role was ${trueProf.name}.`;
+              }
+              renderAccusation(root);
+            }
+          };
+        }
+
+        const contBtn = document.getElementById("btn-step1-continue");
+        if (contBtn) {
+          contBtn.onclick = () => {
+            AudioEngine.playClick();
+            acc.step = 2;
+            renderAccusation(root);
+          };
+        }
+      }
+
+      // Event Step 2
+      if (acc.step === 2) {
+        const need = caseObj.accusation.reasonsToPick || 2;
+        document.querySelectorAll("[data-reason-id]").forEach((btn) => {
+          btn.onclick = () => {
+            if (acc.reasonsSubmitted) return;
+            AudioEngine.playClick();
+            const rId = Number(btn.getAttribute("data-reason-id"));
+            const idx = acc.selectedReasonIds.indexOf(rId);
+            if (idx >= 0) {
+              acc.selectedReasonIds.splice(idx, 1);
+            } else if (acc.selectedReasonIds.length < need) {
+              acc.selectedReasonIds.push(rId);
+            }
+            renderAccusation(root);
+          };
+        });
+
+        const subReasons = document.getElementById("btn-submit-reasons");
+        if (subReasons) {
+          subReasons.onclick = () => {
+            acc.reasonsSubmitted = true;
+            acc.correctReasonsCount = acc.selectedReasonIds.filter((id) => {
+              const r = acc.reasonsOptions.find((x) => x.id === id);
+              return r && r.correct;
+            }).length;
+            if (acc.correctReasonsCount === need) AudioEngine.playCorrect();
+            else AudioEngine.playWrong();
+            renderAccusation(root);
+          };
+        }
+
+        const afterReasons = document.getElementById("btn-after-reasons");
+        if (afterReasons) {
+          afterReasons.onclick = () => {
+            if (caseObj.whoDoesWhat) {
+              AudioEngine.playOpen();
+              acc.step = 3;
+              renderAccusation(root);
+            } else {
+              finishCaseAndSave(caseObj);
+            }
+          };
+        }
+      }
+
+      // Event Step 3 (Kasus 8: Drag-and-Drop + Tap-to-Match)
+      if (acc.step === 3 && caseObj.whoDoesWhat) {
+        document.querySelectorAll(".wdw-member").forEach((box) => {
+          const memberName = box.getAttribute("data-member");
+          const selectMember = (ev) => {
+            if (ev.target.closest(".btn-clear-match") || acc.wdwSubmitted) return;
+            AudioEngine.playClick();
+            state.wdwSelectedMember = state.wdwSelectedMember === memberName ? null : memberName;
+            renderAccusation(root);
+          };
+          box.onclick = selectMember;
+          box.onkeydown = (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              selectMember(ev);
+            }
+          };
+          box.ondragover = (ev) => {
+            if (!acc.wdwSubmitted) ev.preventDefault();
+          };
+          box.ondrop = (ev) => {
+            if (acc.wdwSubmitted) return;
+            ev.preventDefault();
+            const profId = ev.dataTransfer.getData("text/plain");
+            if (profId) {
+              AudioEngine.playClick();
+              acc.wdwMatches[memberName] = profId;
+              state.wdwSelectedMember = null;
+              renderAccusation(root);
+            }
+          };
+        });
+
+        document.querySelectorAll(".btn-clear-match").forEach((btn) => {
+          btn.onclick = (ev) => {
+            ev.stopPropagation();
+            AudioEngine.playClick();
+            delete acc.wdwMatches[btn.getAttribute("data-clear-member")];
+            renderAccusation(root);
+          };
+        });
+
+        document.querySelectorAll(".wdw-role-chip").forEach((chip) => {
+          const profId = chip.getAttribute("data-wdw-prof");
+          chip.ondragstart = (ev) => {
+            ev.dataTransfer.setData("text/plain", profId);
+          };
+          chip.onclick = () => {
+            if (acc.wdwSubmitted) return;
+            const target = state.wdwSelectedMember || caseObj.whoDoesWhat.members.find((m) => !acc.wdwMatches[m.name])?.name;
+            if (target) {
+              AudioEngine.playClick();
+              acc.wdwMatches[target] = profId;
+              state.wdwSelectedMember = null;
+              renderAccusation(root);
+            }
+          };
+        });
+
+        const subWdw = document.getElementById("btn-submit-wdw");
+        if (subWdw) {
+          subWdw.onclick = () => {
+            acc.wdwSubmitted = true;
+            acc.wdwCorrectCount = caseObj.whoDoesWhat.members.filter(
+              (m) => acc.wdwMatches[m.name] === m.correctProfession
+            ).length;
+            if (acc.wdwCorrectCount === caseObj.whoDoesWhat.members.length) AudioEngine.playCorrect();
+            else AudioEngine.playWrong();
+            renderAccusation(root);
+          };
+        }
+
+        const finishBtn = document.getElementById("btn-finish-case8");
+        if (finishBtn) {
+          finishBtn.onclick = () => finishCaseAndSave(caseObj);
+        }
+      }
+    }
+
+    /* --- 10.6 CASE_RESULT --- */
+    function renderCaseResult(root) {
+      const caseObj = Utils.getCaseById(state.activeCaseId);
+      const prof = Utils.getProfession(caseObj.correctProfession);
+      const bd = state.lastCaseBreakdown || state.caseResults[caseObj.id];
+      const hasNext = caseObj.id < GAME_DATA.cases.length;
+      const starsStr = "★".repeat(bd.stars) + "☆".repeat(3 - bd.stars);
+
+      const vocabCards = caseObj.caseClosed.vocabulary.map((word) => {
+        const entry = GAME_DATA.vocabulary.find((v) => v.word === word);
+        return `
+          <div class="doc-box" style="margin-bottom:0.55rem;">
+            <strong>${Utils.escapeHtml(word)}</strong> — ${Utils.escapeHtml(entry ? entry.meaningId : "")}
+          </div>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <section class="grid-2" aria-labelledby="res-title">
+          <div class="paper-sheet">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:0.75rem;">
+              <div class="stamp-big">CASE CLOSED</div>
+              <div class="tabular" style="font-size:1.7rem; color:#B68400; font-weight:800;" aria-label="${bd.stars} out of 3 stars">
+                ${starsStr}
+              </div>
+            </div>
+
+            <h1 id="res-title">${prof.icon} ${Utils.escapeHtml(prof.name)}</h1>
+            <p style="font-weight:700;">${Utils.escapeHtml(caseObj.caseClosed.summary)}</p>
+            <hr class="divider" />
+
+            <h3>Score Breakdown</h3>
+            <table class="report-table tabular" style="margin-bottom:1rem;">
+              <tbody>
+                <tr><td>3 Clues Investigation</td><td><strong>${bd.cluesScore} / 30</strong></td></tr>
+                <tr><td>Hidden Role Accusation</td><td><strong>${bd.professionScore} / ${bd.isFinal ? GAME_DATA.scoring.finalCase.professionFirstTry : GAME_DATA.scoring.standardCase.professionFirstTry}</strong></td></tr>
+                <tr><td>Supporting Reasons</td><td><strong>${bd.reasonsScore} / ${bd.isFinal ? GAME_DATA.scoring.finalCase.reasonsBoth : GAME_DATA.scoring.standardCase.reasonsBoth}</strong></td></tr>
+                ${bd.isFinal ? `<tr><td>Who Does What? Challenge</td><td><strong>${bd.whoDoesWhatScore} / ${GAME_DATA.scoring.finalCase.whoDoesWhat}</strong></td></tr>` : ""}
+                <tr><td>No-Hint / Time Bonus</td><td><strong>+${bd.bonusScore}</strong></td></tr>
+                ${bd.hintPenaltyTotal > 0 ? `<tr><td>Pro Hint Penalty</td><td><strong>-${bd.hintPenaltyTotal}</strong></td></tr>` : ""}
+                <tr><td style="font-size:1.1rem;"><strong>Total Case Score</strong></td><td style="font-size:1.25rem;"><strong>${bd.total} / 100</strong></td></tr>
+              </tbody>
+            </table>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              ${hasNext ? `
+                <button type="button" class="btn btn-primary" id="btn-next-case">
+                  ▶ Next Case (Case 0${caseObj.id + 1})
+                </button>
+              ` : `
+                <button type="button" class="btn btn-primary" id="btn-final-report">
+                  🏆 View Final Report
+                </button>
+              `}
+              <button type="button" class="btn btn-paper" id="btn-replay-case">
+                ↺ Replay Case
+              </button>
+              <button type="button" class="btn btn-paper" id="btn-res-map">
+                📁 Case Map
+              </button>
+            </div>
+          </div>
+
+          <aside class="navy-panel">
+            <h2>Unlocked Vocabulary</h2>
+            <p style="font-size:0.95rem;">These tech terms have been saved to your Detective Notebook:</p>
+            <div style="color:var(--text-dark);">
+              ${vocabCards}
+            </div>
+          </aside>
+        </section>
+      `;
+
+      const nextBtn = document.getElementById("btn-next-case");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          AudioEngine.playOpen();
+          startCaseInvestigation(caseObj.id + 1);
+        };
+      }
+      const finalBtn = document.getElementById("btn-final-report");
+      if (finalBtn) {
+        finalBtn.onclick = () => {
+          AudioEngine.playFanfare();
+          SceneManager.go("FINAL_REPORT");
+        };
+      }
+      document.getElementById("btn-replay-case").onclick = () => {
+        AudioEngine.playOpen();
+        startCaseInvestigation(caseObj.id);
+      };
+      document.getElementById("btn-res-map").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("CASE_MAP");
+      };
+    }
+
+    /* --- 10.7 FINAL_REPORT --- */
+    function renderFinalReport(root) {
+      const finalScore = ScoreEngine.getFinalAverage(state.caseResults);
+      const rank = ScoreEngine.getRank(finalScore);
+      const resultCode = `${GAME_DATA.meta.resultCodePrefix}-${Utils.checksum(state.detectiveName, finalScore, state.mode)}`;
+
+      const pct = (key) => {
+        const s = state.clueStats[key];
+        if (!s || !s.attempts) return 0;
+        return Math.round((s.firstTry / s.attempts) * 100);
+      };
+      const wPct = pct("written");
+      const sPct = pct("spoken");
+      const vPct = pct("visual");
+
+      const lowest = [
+        { key: "written", val: wPct, tip: "Your written clue score is the lowest. Try highlighting key verbs and tools before answering." },
+        { key: "spoken", val: sPct, tip: "Your spoken clue score is the lowest. Try replaying the audio slowly and reading the transcript." },
+        { key: "visual", val: vPct, tip: "Your visual clue score is the lowest. Try zooming in on evidence labels and descriptions." }
+      ].sort((a, b) => a.val - b.val)[0];
+
+      const caseRows = GAME_DATA.cases.map((c) => {
+        const res = state.caseResults[c.id];
+        const stars = res ? "★".repeat(res.stars) + "☆".repeat(3 - res.stars) : "—";
+        return `
+          <tr>
+            <td>Case 0${c.id}</td>
+            <td class="tabular"><strong>${res ? res.total : 0}/100</strong></td>
+            <td>${stars}</td>
+          </tr>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <section class="grid-2" aria-labelledby="final-title">
+          <div class="paper-sheet">
+            <div class="meta-line">
+              <span>CodeHunt Agency Official Dossier</span>
+              <span aria-hidden="true">·</span>
+              <span>${Utils.escapeHtml(GAME_DATA.modes[state.mode].label)}</span>
+            </div>
+            <h1 id="final-title">🏅 ${Utils.escapeHtml(rank.title)}</h1>
+            <p style="font-size:1.1rem; font-weight:800;">
+              Detective ${Utils.escapeHtml(state.detectiveName)} · Final Average Score: <span class="tabular">${finalScore}/100</span>
+            </p>
+            <hr class="divider" />
+
+            <h3>First-Try Accuracy by Clue Type</h3>
+            <div style="display:flex; flex-direction:column; gap:0.7rem; margin-bottom:0.85rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-weight:700;"><span>📄 Written Clues</span><span class="tabular">${wPct}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${wPct}%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-weight:700;"><span>🎙️ Spoken Clues</span><span class="tabular">${sPct}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${sPct}%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-weight:700;"><span>📷 Visual Clues</span><span class="tabular">${vPct}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${vPct}%"></div></div>
+              </div>
+            </div>
+            <div class="feedback-box feedback-info" style="margin-bottom:1rem;">
+              💡 <strong>Study Tip:</strong> ${Utils.escapeHtml(lowest.tip)}
+            </div>
+
+            <h3>Case Summary</h3>
+            <table class="report-table" style="margin-bottom:1rem;">
+              <thead><tr><th>Case</th><th>Best Score</th><th>Stars</th></tr></thead>
+              <tbody>${caseRows}</tbody>
+            </table>
+            <p class="tabular" style="font-weight:700;">
+              Total Hints Used: ${state.totalHintsUsed} · Vocabulary Mastered: ${state.unlockedVocabulary.length}/${GAME_DATA.vocabulary.length}
+            </p>
+          </div>
+
+          <aside class="navy-panel">
+            <h2>Teacher Submission Card</h2>
+            <p>Copy all details below and submit them through your teacher's Google Form:</p>
+            <div class="doc-box" style="color:var(--text-dark); margin-bottom:1rem;">
+              <p style="margin-bottom:0.3rem;"><strong>Detective Name:</strong> ${Utils.escapeHtml(state.detectiveName)}</p>
+              <p style="margin-bottom:0.3rem;"><strong>Mode:</strong> ${Utils.escapeHtml(GAME_DATA.modes[state.mode].label)}</p>
+              <p style="margin-bottom:0.3rem;"><strong>Final Score:</strong> <span class="tabular">${finalScore}/100</span></p>
+              <p style="margin-bottom:0.65rem;"><strong>Rank:</strong> ${Utils.escapeHtml(rank.title)}</p>
+              <div class="result-code-box" id="result-code-text" tabindex="0">${Utils.escapeHtml(resultCode)}</div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:0.65rem;">
+              <button type="button" class="btn btn-primary btn-block" id="btn-copy-code">
+                📋 Copy Result Code
+              </button>
+              ${state.copyNotice ? `<div class="feedback-box feedback-ok" role="status">${Utils.escapeHtml(state.copyNotice)}</div>` : ""}
+              <a href="${Utils.escapeHtml(GAME_DATA.meta.googleFormUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-cyan btn-block">
+                📤 Send Result to Teacher
+              </a>
+              <button type="button" class="btn btn-secondary btn-block" id="btn-final-replay">
+                📁 Replay Any Case
+              </button>
+              <button type="button" class="btn btn-secondary btn-block" id="btn-final-credits">
+                🎖️ Credits
+              </button>
+              <button type="button" class="btn btn-secondary btn-block" id="btn-final-home">
+                🏠 Home
+              </button>
+            </div>
+          </aside>
+        </section>
+      `;
+
+      document.getElementById("btn-copy-code").onclick = () => {
+        AudioEngine.playClick();
+        const copySummary = `Name: ${state.detectiveName} | Mode: ${GAME_DATA.modes[state.mode].label} | Score: ${finalScore}/100 | Rank: ${rank.title} | Code: ${resultCode}`;
+        const finishCopy = (msg) => {
+          state.copyNotice = msg;
+          renderFinalReport(root);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(copySummary).then(
+            () => finishCopy("✓ Copied result & verification code to clipboard!"),
+            () => fallbackCopy(copySummary, finishCopy)
+          );
+        } else {
+          fallbackCopy(copySummary, finishCopy);
+        }
+      };
+
+      document.getElementById("btn-final-replay").onclick = () => SceneManager.go("CASE_MAP");
+      document.getElementById("btn-final-credits").onclick = () => SceneManager.go("CREDITS");
+      document.getElementById("btn-final-home").onclick = () => SceneManager.go("MENU");
+    }
+
+    function fallbackCopy(text, cb) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        cb("✓ Result code copied!");
+      } catch (err) {
+        const codeEl = document.getElementById("result-code-text");
+        if (codeEl) {
+          const range = document.createRange();
+          range.selectNodeContents(codeEl);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        cb("✓ Code selected — press Ctrl+C / Copy manually.");
+      }
+    }
+
+    /* --- 10.8 CREDITS --- */
+    function renderCredits(root) {
+      root.innerHTML = `
+        <section class="paper-sheet" aria-labelledby="credits-title">
+          <h1 id="credits-title">Credits & Teacher Info</h1>
+          <p>Thank you for playing <strong>${Utils.escapeHtml(GAME_DATA.meta.title)}</strong>!</p>
+          <hr class="divider" />
+          <div class="grid-2 grid-2-equal" style="margin-bottom:1.1rem;">
+            <div class="doc-box">
+              <h3>Developer & Educator</h3>
+              <p><strong>Teacher / Pengembang:</strong> Rahmi, S.Pd</p>
+              <p><strong>School / Sekolah:</strong> SMK Negeri 4 Palopo</p>
+              <p style="margin-bottom:0;"><strong>Subject:</strong> ${Utils.escapeHtml(GAME_DATA.meta.subject)} · Kelas ${Utils.escapeHtml(GAME_DATA.meta.grade)} (${Utils.escapeHtml(GAME_DATA.meta.level)})</p>
+            </div>
+            <div class="doc-box">
+              <h3>Assets & Audio Attribution</h3>
+              <p><strong>Visual Evidence:</strong> [Placeholder — Custom Canva Illustrations / School Studio]</p>
+              <p><strong>Spoken Audio:</strong> Built-in Web Speech API (en-US) + [Optional Voice Recording Credits]</p>
+              <p style="margin-bottom:0;"><strong>Sound Effects:</strong> Synthesized via Web Audio API.</p>
+            </div>
+          </div>
+          <div class="feedback-box feedback-info" style="margin-bottom:1.1rem;">
+            💡 <strong>How to Submit Your Score:</strong> Complete all 8 cases, copy your deterministic Result Code (<span class="mono">${Utils.escapeHtml(GAME_DATA.meta.resultCodePrefix)}-XXXX</span>) from the Final Report, and paste it into your teacher's Google Form.
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-credits-back">
+            ← Back to Menu
+          </button>
+        </section>
+      `;
+
+      document.getElementById("btn-credits-back").onclick = () => {
+        AudioEngine.playClick();
+        SceneManager.go("MENU");
+      };
+    }
+
+    /* =====================================================================
+       11. MODAL OVERLAY (NOTEBOOK, INSTRUCTIONS, ZOOM, RESET CONFIRM)
+       ===================================================================== */
+    function renderModal() {
+      const root = document.getElementById("modal-root");
+      if (!state.overlay) {
+        root.innerHTML = "";
+        return;
+      }
+
+      let title = "";
+      let bodyHtml = "";
+
+      if (state.overlay === "NOTEBOOK") {
+        title = "📒 Detective Notebook";
+        const unlockedProfs = GAME_DATA.professions.filter((p) => state.unlockedProfessions.includes(p.id));
+        const lockedProfCount = GAME_DATA.professions.length - unlockedProfs.length;
+        const unlockedVocab = GAME_DATA.vocabulary.filter((v) => state.unlockedVocabulary.includes(v.word));
+
+        let tabContent = "";
+        if (state.notebookTab === "professions") {
+          tabContent = unlockedProfs.length === 0
+            ? `<p>No professions unlocked yet. Solve Case 01 to unlock your first tech role!</p>`
+            : `<div class="profession-grid">
+                ${unlockedProfs.map((p) => `
+                  <div class="doc-box" style="margin:0;">
+                    <div style="font-size:1.3rem;">${p.icon} <strong>${Utils.escapeHtml(p.name)}</strong></div>
+                    <p style="margin:0.25rem 0 0; font-size:0.92rem;">${Utils.escapeHtml(p.shortDesc)}</p>
+                  </div>
+                `).join("")}
+               </div>
+               ${lockedProfCount > 0 ? `<p style="margin-top:0.85rem; font-size:0.9rem;">🔒 ${lockedProfCount} more profession(s) still hidden in unsolved cases.</p>` : ""}`;
+        } else if (state.notebookTab === "vocabulary") {
+          tabContent = unlockedVocab.length === 0
+            ? `<p>No vocabulary unlocked yet. Finish a case to collect tech English terms!</p>`
+            : `<div style="display:flex; flex-direction:column; gap:0.55rem;">
+                ${unlockedVocab.map((v) => `
+                  <div class="doc-box" style="margin:0; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                    <div>
+                      <strong style="font-size:1.05rem;">${Utils.escapeHtml(v.word)}</strong>
+                      <div style="font-size:0.92rem;">${Utils.escapeHtml(v.meaningId)}</div>
+                    </div>
+                    <button type="button" class="btn btn-paper btn-sm btn-speak-word" data-speak-word="${Utils.escapeHtml(v.word)}">
+                      🔊 Pronounce
+                    </button>
+                  </div>
+                `).join("")}
+               </div>`;
+        } else {
+          tabContent = state.highlights.length === 0
+            ? `<p>No highlighted keywords yet. Open any Written Clue and tap words to save them here!</p>`
+            : `<div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                ${state.highlights.map((h, i) => `
+                  <div class="doc-box" style="margin:0; padding:0.45rem 0.75rem; display:inline-flex; align-items:center; gap:0.5rem;">
+                    <span><strong>${Utils.escapeHtml(h.word)}</strong> (Case 0${h.caseId})</span>
+                    <button type="button" class="btn btn-paper btn-sm btn-rm-hl" data-hl-idx="${i}" style="min-height:36px; min-width:36px; padding:0.1rem 0.5rem;" aria-label="Remove ${Utils.escapeHtml(h.word)}">✕</button>
+                  </div>
+                `).join("")}
+               </div>`;
+        }
+
+        bodyHtml = `
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="btn btn-sm ${state.notebookTab === "professions" ? "btn-primary" : "btn-paper"}" data-nb-tab="professions">
+              💼 Professions (${unlockedProfs.length}/${GAME_DATA.professions.length})
+            </button>
+            <button type="button" class="btn btn-sm ${state.notebookTab === "vocabulary" ? "btn-primary" : "btn-paper"}" data-nb-tab="vocabulary">
+              📖 Vocabulary (${unlockedVocab.length}/${GAME_DATA.vocabulary.length})
+            </button>
+            <button type="button" class="btn btn-sm ${state.notebookTab === "highlights" ? "btn-primary" : "btn-paper"}" data-nb-tab="highlights">
+              🔍 My Highlights (${state.highlights.length})
+            </button>
+          </div>
+          ${tabContent}
+        `;
+      } else if (state.overlay === "INSTRUCTIONS") {
+        title = "❓ Instructions / Panduan Bermain";
+        bodyHtml = `
+          <div class="doc-box">
+            <h3>1. Investigate 3 Clues (Periksa 3 Petunjuk)</h3>
+            <p>Each case has a <strong>Written</strong>, <strong>Spoken</strong>, and <strong>Visual</strong> clue. Answer the comprehension question for each clue: 10 pts on 1st try, 5 pts on 2nd try, 0 pts after 2 misses (you still get the Clue Card!).</p>
+          </div>
+          <div class="doc-box">
+            <h3>2. Accusation Board (Papan Tuduhan)</h3>
+            <p>After collecting 3 Clue Cards, pick the hidden tech profession, select 2 supporting reasons, and in Case 08 solve the <em>Who Does What?</em> team match.</p>
+          </div>
+          <div class="doc-box" style="margin-bottom:0;">
+            <h3>3. Submit Result Code (Kirim Kode Hasil)</h3>
+            <p style="margin-bottom:0;">After solving all 8 cases, copy your Result Code from the Final Report and submit it to your teacher's Google Form.</p>
+          </div>
+        `;
+      } else if (state.overlay === "ZOOM") {
+        const caseObj = Utils.getCaseById(state.activeCaseId);
+        const clue = caseObj.clues.visual;
+        const prof = Utils.getProfession(caseObj.correctProfession);
+        const assetPath = ASSETS[clue.assetKey] || "";
+        title = `🔎 Visual Evidence · ${clue.format}`;
+        bodyHtml = `
+          <div class="evidence-photo-frame">
+            ${assetPath
+              ? `<img src="${Utils.escapeHtml(assetPath)}" alt="${Utils.escapeHtml(clue.description)}" style="max-width:100%; max-height:60vh; border-radius:6px;" />`
+              : `<div class="evidence-visual-canvas" style="min-height:240px;">
+                   <div style="font-size:4.5rem;" aria-hidden="true">${prof.icon}</div>
+                   <div style="font-family:var(--font-display); font-size:1.3rem; color:var(--accent-gold);">${Utils.escapeHtml(clue.format)}</div>
+                 </div>`
+            }
+            <p style="margin:0.75rem 0 0; text-align:left; font-size:1.05rem;">${Utils.escapeHtml(clue.description)}</p>
+          </div>
+        `;
+      } else if (state.overlay === "RESET_CONFIRM") {
+        title = "↺ Reset Saved Progress?";
+        bodyHtml = `
+          <p>Are you sure you want to erase your Detective Name, case scores, and Detective Notebook? This cannot be undone.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1rem;">
+            <button type="button" class="btn btn-danger" id="btn-confirm-reset">Yes, Reset Everything</button>
+            <button type="button" class="btn btn-paper" id="btn-cancel-reset">Cancel</button>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+          <div class="modal-dialog">
+            <div class="modal-header">
+              <h2 id="modal-title-text" style="margin:0; font-size:1.55rem;">${title}</h2>
+              <button type="button" class="btn btn-paper btn-sm" id="btn-modal-back">← Back</button>
+            </div>
+            <div>${bodyHtml}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-modal-back").onclick = () => SceneManager.closeOverlay();
+      document.getElementById("modal-backdrop").onclick = (ev) => {
+        if (ev.target.id === "modal-backdrop") SceneManager.closeOverlay();
+      };
+
+      document.querySelectorAll("[data-nb-tab]").forEach((btn) => {
+        btn.onclick = () => {
+          AudioEngine.playClick();
+          state.notebookTab = btn.getAttribute("data-nb-tab");
+          renderModal();
+        };
+      });
+
+      document.querySelectorAll(".btn-speak-word").forEach((btn) => {
+        btn.onclick = () => {
+          TTSEngine.speakWord(btn.getAttribute("data-speak-word"));
+        };
+      });
+
+      document.querySelectorAll(".btn-rm-hl").forEach((btn) => {
+        btn.onclick = () => {
+          AudioEngine.playClick();
+          state.highlights.splice(Number(btn.getAttribute("data-hl-idx")), 1);
+          persistProgress();
+          renderModal();
+          if (state.scene === "INVESTIGATION") renderAll();
+        };
+      });
+
+      const cancelReset = document.getElementById("btn-cancel-reset");
+      if (cancelReset) cancelReset.onclick = () => SceneManager.closeOverlay();
+      const confirmReset = document.getElementById("btn-confirm-reset");
+      if (confirmReset) {
+        confirmReset.onclick = () => {
+          AudioEngine.playClick();
+          Storage.clearProgress();
+          state.detectiveName = "";
+          state.mode = "rookie";
+          state.hasSavedProgress = false;
+          state.unlockedCaseId = 1;
+          state.caseResults = {};
+          state.unlockedProfessions = [];
+          state.unlockedVocabulary = [];
+          state.highlights = [];
+          state.totalHintsUsed = 0;
+          state.clueStats = {
+            written: { firstTry: 0, attempts: 0 },
+            spoken: { firstTry: 0, attempts: 0 },
+            visual: { firstTry: 0, attempts: 0 }
+          };
+          SceneManager.closeOverlay();
+          renderAll();
+        };
+      }
+    }
+
+    /* =====================================================================
+       12. RENDER UTAMA & BOOTSTRAP VALIDASI GAME_DATA
+       ===================================================================== */
+    function renderAll() {
+      renderTopbar();
+      const root = document.getElementById("app");
+      switch (state.scene) {
+        case "MENU": renderMenu(root); break;
+        case "BRIEFING": renderBriefing(root); break;
+        case "CASE_MAP": renderCaseMap(root); break;
+        case "INVESTIGATION": renderInvestigation(root); break;
+        case "ACCUSATION": renderAccusation(root); break;
+        case "CASE_RESULT": renderCaseResult(root); break;
+        case "FINAL_REPORT": renderFinalReport(root); break;
+        case "CREDITS": renderCredits(root); break;
+        default: renderMenu(root);
+      }
+      renderModal();
+    }
+
+    function validateGameData() {
+      if (typeof GAME_DATA !== "object" || !GAME_DATA) return false;
+      if (!GAME_DATA.meta || !GAME_DATA.modes || !GAME_DATA.scoring) return false;
+      if (!Array.isArray(GAME_DATA.professions) || GAME_DATA.professions.length === 0) return false;
+      if (!Array.isArray(GAME_DATA.cases) || GAME_DATA.cases.length === 0) return false;
+      if (!Array.isArray(GAME_DATA.vocabulary)) return false;
+      return true;
+    }
+
+    function boot() {
+      if (!validateGameData()) {
+        document.getElementById("topbar").innerHTML = `<div class="topbar-inner"><span class="brand-btn">🕵️ CodeHunt Agency</span></div>`;
+        document.getElementById("app").innerHTML = `
+          <div class="paper-sheet" role="alert">
+            <h1>Data Kasus Tidak Ditemukan</h1>
+            <p>Objek <code>GAME_DATA</code> tidak lengkap atau rusak. Mohon periksa bagian atas skrip pada file HTML ini dan pastikan struktur JSON valid.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Tutup overlay dengan tombol Escape untuk aksesibilitas keyboard
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && state.overlay) {
+          SceneManager.closeOverlay();
+        }
+      });
+
+      hydrateFromStorage();
+      renderAll();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
